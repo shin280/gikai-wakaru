@@ -1,0 +1,72 @@
+[
+ {
+  "cabinet": "hon",
+  "title": "令和7年3月定例会(第6日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1549",
+  "date": "2025-03-17",
+  "file": "01_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和7年3月定例会(第5日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1547",
+  "date": "2025-03-03",
+  "file": "02_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和7年3月定例会(第4日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1545",
+  "date": "2025-02-28",
+  "file": "03_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和7年3月定例会(第3日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1543",
+  "date": "2025-02-27",
+  "file": "04_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和7年3月定例会(第2日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1541",
+  "date": "2025-02-26",
+  "file": "05_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和7年3月定例会(第1日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1539",
+  "date": "2025-02-14",
+  "file": "06_hon.txt"
+ },
+ {
+  "cabinet": "sk",
+  "title": "令和7年 総務経済常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1695",
+  "date": "2025-03-05",
+  "file": "07_sk.txt"
+ },
+ {
+  "cabinet": "kk",
+  "title": "令和7年 環境厚生常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1808",
+  "date": "2025-03-07",
+  "file": "08_kk.txt"
+ },
+ {
+  "cabinet": "km",
+  "title": "令和7年 教育民生常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1914",
+  "date": "2025-03-07",
+  "file": "09_km.txt"
+ },
+ {
+  "cabinet": "tk",
+  "title": "令和7年 都市建設常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2023",
+  "date": "2025-03-05",
+  "file": "10_tk.txt"
+ }
+]

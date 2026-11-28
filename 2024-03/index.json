@@ -1,0 +1,72 @@
+[
+ {
+  "cabinet": "hon",
+  "title": "令和6年3月定例会(第6日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1494",
+  "date": "2024-03-18",
+  "file": "01_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和6年3月定例会(第5日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1492",
+  "date": "2024-03-04",
+  "file": "02_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和6年3月定例会(第4日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1490",
+  "date": "2024-03-01",
+  "file": "03_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和6年3月定例会(第3日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1488",
+  "date": "2024-02-29",
+  "file": "04_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和6年3月定例会(第2日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1486",
+  "date": "2024-02-28",
+  "file": "05_hon.txt"
+ },
+ {
+  "cabinet": "hon",
+  "title": "令和6年3月定例会(第1日) 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1484",
+  "date": "2024-02-16",
+  "file": "06_hon.txt"
+ },
+ {
+  "cabinet": "sk",
+  "title": "令和6年 総務経済常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1690",
+  "date": "2024-03-06",
+  "file": "07_sk.txt"
+ },
+ {
+  "cabinet": "kk",
+  "title": "令和6年 環境厚生常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1803",
+  "date": "2024-03-08",
+  "file": "08_kk.txt"
+ },
+ {
+  "cabinet": "km",
+  "title": "令和6年 教育民生常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1909",
+  "date": "2024-03-08",
+  "file": "09_km.txt"
+ },
+ {
+  "cabinet": "tk",
+  "title": "令和6年 都市建設常任委員会 本文",
+  "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2018",
+  "date": "2024-03-06",
+  "file": "10_tk.txt"
+ }
+]
