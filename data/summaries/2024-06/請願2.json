@@ -8,13 +8,19 @@
     }
   ],
   "unknowns": [
-    "請願を出した人・団体",
-    "請願の具体的な項目"
+    "請願を出した人・団体（会議録には出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市議会 令和6年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年6月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1510"
     }
+  ],
+  "why": [
+    "教育民生常任委員会では、30人学級や、教員不足の中での学ぶ環境、スクールカウンセラーの拡充、国の負担を2分の1程度に戻してほしいことなど、採択すべきとする討論があり、全員異議なく採択となりました。"
   ]
 }

@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "繰り越した金額"
+    "繰り越した金額（会議録の提案説明にも出ていません）"
   ],
   "sources": [
     {
@@ -18,6 +18,13 @@
     {
       "title": "平塚市議会 令和6年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1500"
     }
+  ],
+  "why": [
+    "市長の提案説明では、令和5年度の病院事業会計の高度医療機器等整備事業ほか1事業と、下水道事業会計の公共下水道事業ほか3事業で、予算を繰り越したので報告する、としています。"
   ]
 }

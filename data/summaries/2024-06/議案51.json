@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "廃止する路線の場所"
+    "廃止する路線の場所（会議録にも出ていません）"
   ],
   "sources": [
     {
@@ -18,6 +18,17 @@
     {
       "title": "平塚市議会 令和6年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1500"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年 都市建設常任委員会（6月21日）」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2020"
     }
+  ],
+  "why": [
+    "市長の提案説明では、ツインシティ大神地区の土地区画整理事業と湘南海岸公園龍城ケ丘ゾーンの事業に合わせて、8路線を市道からはずし、50路線を新しく市道にする、としています。委員会では、議案第51号と第52号を別々に採決するよう求める発言がありました。"
   ]
 }

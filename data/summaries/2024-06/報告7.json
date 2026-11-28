@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "決算の数字（このページの資料には載っていません）"
+    "決算の数字（会議録の提案説明にも出ていません）"
   ],
   "sources": [
     {
@@ -18,6 +18,13 @@
     {
       "title": "平塚市議会 令和6年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1500"
     }
+  ],
+  "why": [
+    "市長の提案説明では、市が出資している法人の令和5年度の事業報告・決算と、令和6年度の事業計画・予算を提出する、としています。"
   ]
 }

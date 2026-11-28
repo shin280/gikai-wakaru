@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "利用料金の額"
+    "ほかの施設の利用料金の額（会議録の抜き出した範囲では確認できていません）"
   ],
   "sources": [
     {
@@ -18,6 +18,17 @@
     {
       "title": "平塚市議会 令和6年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1500"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年 都市建設常任委員会（6月21日）」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2020"
     }
+  ],
+  "why": [
+    "市長の提案説明では、湘南海岸公園龍城ケ丘ゾーンに利用料金制度を入れ、エントランス棟の売店の使用料を決めるのに合わせて、規定を整える、としています。委員会での質疑では、売店の使用料が月20万円であることが取り上げられました。"
   ]
 }

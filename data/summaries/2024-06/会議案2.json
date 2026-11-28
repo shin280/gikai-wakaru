@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "具体的な中身（このページの資料には載っていません）"
+    "具体的な中身（会議録の抜き出した範囲では確認できていません）"
   ],
   "sources": [
     {
       "title": "平塚市議会 令和6年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年6月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1510"
     }
+  ],
+  "why": [
+    "請願第2号が教育民生常任委員会で採択されたことに伴う意見書です。"
   ]
 }
