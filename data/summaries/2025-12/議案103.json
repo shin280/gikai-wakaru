@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "基準の中身"
+    "基準の中身（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 記者発表「令和7年12月市議会定例会 追加提出案件」（2025年12月9日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_03102.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和7年12月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1593"
     }
+  ],
+  "why": [
+    "本会議では起立による採決で、賛成多数で可決されました。"
   ]
 }

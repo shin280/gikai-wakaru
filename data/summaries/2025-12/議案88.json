@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "新しい納付期日"
+    "新しい納付期日（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 11月定例市長記者会見「令和7年12月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_03076.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和7年12月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1583"
     }
+  ],
+  "why": [
+    "市長の提案説明では、延長保育料と一時預かり保育料の納める期日を見直すため、規定を整える、としています。委員会では質疑はありませんでした。"
   ]
 }
