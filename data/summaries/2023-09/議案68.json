@@ -8,13 +8,29 @@
       "amount": "4億1,745万円"
     }
   ],
-  "unknowns": [
-    "完成の時期"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 8月定例市長記者会見「令和5年9月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02268.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年9月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1458"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年 総務経済常任委員会（9月）」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1688"
+    }
+  ],
+  "why": [
+    "市長の提案説明では、予定価格が1億7000万円以上の工事の契約は、条例で議会の議決が必要なので提案する、としています。"
+  ],
+  "council_qa": [
+    {
+      "q": "入札には何社が参加したのか。新しい四之宮公民館はいつから使えるのか。",
+      "a": "参加希望は4社で、応札は3社。衛生工事と電気工事もすでに入札を終えている。令和7年1月中の供用開始を目指している。",
+      "who": "総務経済常任委員会（令和5年9月）端委員の質問、契約検査課・中央公民館の答弁"
     }
   ]
 }

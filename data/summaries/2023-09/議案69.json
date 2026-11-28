@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "路線の場所"
+    "路線の場所（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 8月定例市長記者会見「令和5年9月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02268.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年9月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1458"
     }
+  ],
+  "why": [
+    "市長の提案説明では、開発で市に引き渡された道路など22路線を、新しく市道にする、としています。委員会では質疑はありませんでした。"
   ]
 }

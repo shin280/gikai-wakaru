@@ -8,13 +8,29 @@
       "amount": "20億1,550万円"
     }
   ],
-  "unknowns": [
-    "何の事業の分か（記者発表のページには会計ごとの内訳が載っていません）"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 8月定例市長記者会見「令和5年9月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02268.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年9月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1458"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年 総務経済常任委員会（9月）」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1688"
+    }
+  ],
+  "why": [
+    "市長の提案説明では、競輪事業特別会計は、新たに大阪・関西万博協賛競輪を開くことが決まったため、その経費を増やす、としています。"
+  ],
+  "council_qa": [
+    {
+      "q": "万博協賛競輪はいつ、どんな規模で、どれくらいの収益を見込むのか。",
+      "a": "令和6年1月29日から31日の3日間。FI競走の規模。売上20億円、収益1億円を見込んでいる。",
+      "who": "総務経済常任委員会（令和5年9月）の質疑、競輪事業課の答弁"
     }
   ]
 }
