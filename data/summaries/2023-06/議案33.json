@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "税率の額"
+    "税率の額（会議録にも出ていません）"
   ],
   "sources": [
     {
@@ -18,6 +18,13 @@
     {
       "title": "茨城県警察「特定小型原動機付自転車（電動キックボード等）について」",
       "url": "https://www.pref.ibaraki.jp/kenkei/a02_traffic/jikoboushi/tokuteikogatagentuki.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1445"
     }
+  ],
+  "why": [
+    "市長の提案説明では、地方税法施行規則の改正に合わせて、特定小型原動機付自転車（電動キックボードなど）の軽自動車税の税率の規定を整える、としています。委員会では質疑はありませんでした。"
   ]
 }

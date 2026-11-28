@@ -13,13 +13,18 @@
       "detail": "歳入 繰入金1,716千円、歳出 総務費1,716千円。"
     }
   ],
-  "unknowns": [
-    "何に使うのか"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 記者発表「令和5年6月市議会定例会の提出案件」（2023年5月30日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02194.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1445"
     }
+  ],
+  "why": [
+    "市長の提案説明では、後期高齢者医療事業特別会計は、共通基盤システムの更新に合わせた後期高齢者医療市町村システムの改修費を入れる、としています。委員会では質疑はありませんでした。"
   ]
 }

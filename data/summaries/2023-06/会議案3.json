@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "具体的な中身（このページの資料には載っていません）"
+    "具体的な中身（本会議では提案説明が省かれ、会議録にも内容は出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市議会 議決結果",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02221.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年6月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1455"
     }
+  ],
+  "why": [
+    "請願第4号が教育民生常任委員会で採択されたため、委員長が出した意見書です。本会議では、提案説明などを省いてすぐに採決し、全員異議なく可決されました。"
   ]
 }
