@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "新しい手数料の額"
+    "新しい手数料の額（会議録の提案説明にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 記者発表「令和6年3月市議会定例会の提出案件」（2024年2月9日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02446.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年3月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1484"
     }
+  ],
+  "why": [
+    "市長の提案説明では、戸籍法と国の手数料の標準を定める政令の改正に合わせて、戸籍の事務の手数料を見直す、としています。"
   ]
 }

@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "手当の額"
+    "手当の額（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 記者発表「令和6年3月市議会定例会の追加提出案件」（2024年3月4日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02469.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年3月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1494"
     }
+  ],
+  "why": [
+    "委員会では質疑はありませんでした。"
   ]
 }
