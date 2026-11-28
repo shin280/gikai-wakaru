@@ -75,9 +75,9 @@ def seg_report(t: str, label: str):
 def seg_proposal(t: str, it: dict, label: str):
     """初日の市長の提案説明から、この議案の部分だけ。"""
     base = t.find("提案理由")
-    acc = ACCOUNT_RE.search(nz(it["title"]))
+    acc = ACCOUNT_RE.search(re.sub(r"^令和\d+年度(平塚市)?", "", nz(it["title"])).replace("平塚市", ""))
     if acc and "予算" in it["title"]:
-        for k in (acc.group(1) + "では", acc.group(1) + "につきましては"):
+        for k in (acc.group(1) + "では", acc.group(1) + "につきましては", acc.group(1) + "は"):
             i = t.find(k, base if base > 0 else 0)
             if i >= 0:
                 j = t.find("次に、", i + 5)
@@ -110,6 +110,10 @@ def snippets(docs, it, cap=1500):
         else:
             for x in seg_report(t, label):
                 res.append((name + " 委員長報告", x))
+            i = t.find(label + "「", t.find("追加提案") if "追加提案" in t else len(t))
+            if i >= 0 and "であります" in t[i: i + 120]:
+                j = t.find("次に、", i + 5)
+                res.append((name + " 追加の提案説明", t[i: (j if 0 < j - i < 800 else i + 600)]))
     qa = [(n, x) for n, x in res if "委員長報告" not in n and "提案説明" not in n and x != "（質疑なし）"]
     other = [(n, x) for n, x in res if (n, x) not in qa and x != "（質疑なし）"]
     if not qa and any(x == "（質疑なし）" for n, x in res):

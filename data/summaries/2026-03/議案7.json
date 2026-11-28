@@ -8,13 +8,18 @@
       "amount": "1億738万7千円"
     }
   ],
-  "unknowns": [
-    "何の事業の分を増減したのか（記者発表のページには会計ごとの内訳が載っていません）"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 記者発表「令和8年3月市議会定例会の提出案件」（2026年2月13日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_03147.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和8年3月定例会（第1日）本文」市長の提案説明・施政方針",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2660"
     }
+  ],
+  "why": [
+    "市長の提案説明では、病院事業会計は、薬品費と診療材料費を増やす、としています。委員会への付託は省略されました。"
   ]
 }

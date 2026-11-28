@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "請願を出した人・団体"
+    "請願を出した人・団体（会議録には出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市議会 議決結果",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02221.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和8年 教育民生常任委員会（6月24日）」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2714"
     }
+  ],
+  "why": [
+    "教育民生常任委員会では、採択すべきとする討論があり、全員異議なく採択となりました。委員長の名前で意見書（会議案第2号）を出すことも決まりました。"
   ]
 }

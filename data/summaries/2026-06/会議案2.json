@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "意見書の提出先"
+    "意見書の提出先（会議録には出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市議会 議決結果",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02221.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和8年6月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2719"
     }
+  ],
+  "why": [
+    "請願第2号が教育民生常任委員会で採択されたため、委員長が出した意見書です。本会議では、起立による採決で賛成多数で可決されました。"
   ]
 }
