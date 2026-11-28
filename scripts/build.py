@@ -80,7 +80,7 @@ p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:1.2em}li{margin-bottom:6px}
 .step.done{color:var(--ink);font-weight:700}.step.done::before{background:var(--red)}.step.done::after{background:var(--red)}
 details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:700}
 footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
-.fnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 20px;margin:8px 0 20px}.fnav b{display:block;font-size:12px;color:var(--sub);margin:10px 0 2px;letter-spacing:.05em}.fnav a{display:block;font-size:14px;color:var(--ink,#222);text-decoration:none;padding:7px 0}.fnav a:hover{color:var(--red)}.gt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}.gt th,.gt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.gt th{font-size:12px;color:var(--sub)}.fnote{font-size:12px;line-height:1.8;margin:8px 0}
+.fnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 20px;margin:8px 0 20px}.fnav b{display:block;font-size:12px;color:var(--sub);margin:10px 0 2px;letter-spacing:.05em}.fnav a{display:block;font-size:14px;color:var(--ink,#222);text-decoration:none;padding:7px 0}.fnav a:hover{color:var(--red)}.cqa{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0}.cqa p{margin:4px 0}.cqa b{display:inline-block;font-size:12px;color:#fff;background:var(--sub);border-radius:6px;padding:0 8px;margin-right:8px}.cqa .a b{background:var(--red)}.gt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}.gt th,.gt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.gt th{font-size:12px;color:var(--sub)}.fnote{font-size:12px;line-height:1.8;margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;justify-content:center}.chip{font:inherit;font-size:12px;padding:5px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer;text-decoration:none}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}.chip.area{border-style:dashed}
 .search{width:100%;font:inherit;font-size:16px;padding:15px 22px;border:1px solid var(--line);border-radius:99px;background:#fff;margin:6px 0 12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
@@ -577,6 +577,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     who = "".join(f"<li><b>{e(w['name'])}</b>：{e(w['desc'])}</li>" for w in sm_.get("who", []))
     faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in sm_.get("faq", []))
     unk = "".join(f"<li>{e(x)}</li>" for x in sm_.get("unknowns", []))
+    cqa = "".join(f'<div class="cqa"><p class="q"><b>質問</b>{e(q["q"])}</p><p class="a"><b>市の答え</b>{e(q["a"])}</p>{f"<p class=\"muted\">{e(q['who'])}</p>" if q.get("who") else ""}</div>' for q in sm_.get("council_qa", []))
     src = "".join(f'<li><a href="{e(x["url"])}">{e(x["title"])}</a></li>' for x in sm_.get("sources", []))
     vfile = load_json(DATA / "votes" / f"{s['key']}.json")
     if vfile:
@@ -601,6 +602,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 {f'<section class="kh">{h2('数字で見ると','In numbers')}{calc}</section>' if calc else ''}
 {f'<section class="kh">{h2('なぜ必要なの？（市の説明）','Why')}{why}</section>' if why else ''}
 {f'<section>{h2('だれに関係する？','Who is affected')}<ul>{who}</ul></section>' if who else ''}
+{f'<section>{h2('議会で出た質問と、市の答え','Q&A in the council')}<p class="muted">委員会や本会議で議員が質問し、市が答えた内容を、会議録からまとめました。</p>{cqa}</section>' if cqa else ''}
 {f'<section class="kh">{h2('よくある質問','FAQ')}{faq}</section>' if faq else ''}
 {f'<section class="kh" style="position:relative"><img class="minicat" src="../cat-sit-sm.png" alt="">{h2('資料からは分からないこと','Not in the documents')}<ul>{unk}</ul></section>' if unk else ''}
 <div class="kh">{terms_html(it, sm)}
