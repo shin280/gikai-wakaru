@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "具体的に何が変わるか"
+    "具体的に何が変わるか（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 記者発表「令和5年3月市議会定例会の提出案件」（2023年2月8日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02078.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年3月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1427"
     }
+  ],
+  "why": [
+    "市長の提案説明では、学校教育法・子ども・子育て支援法などの改正に合わせて、規定を整える、としています。委員会では質疑はありませんでした。"
   ]
 }
