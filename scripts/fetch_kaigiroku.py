@@ -73,9 +73,9 @@ def main() -> int:
         start, end = window(y, m)
         index = []
         for cab in CABINETS:
-            url = f"{BASE}100000?Template=list&QueryType=new&CabinetName={cab}&TermStart={start}&TermEnd={end}"
-            page = 0
-            while url and page < 5:
+            # 一覧は1ページ10件まで。新しい順と古い順の両方を見て、20件まで拾う（1つの定例会の本会議は20件に収まる）
+            for order in ("desc", "asc"):
+                url = f"{BASE}100000?Template=list&QueryType=new&CabinetName={cab}&TermStart={start}&TermEnd={end}&ListOrder={order}"
                 soup = BeautifulSoup(get(url), "html.parser")
                 for a in soup.find_all("a", href=True):
                     t = nz(a.get_text(" "))
@@ -87,16 +87,14 @@ def main() -> int:
                     if any(x["url"] == doc_url for x in index):
                         continue
                     index.append({"cabinet": cab, "title": t, "url": doc_url})
-                nxt = soup.find("a", string=re.compile("次"))
-                url = urljoin(BASE, nxt["href"]) if nxt and nxt.get("href") else None
-                page += 1
         for i, doc in enumerate(index, 1):
             fn = d / f"{i:02d}_{doc['cabinet']}.txt"
             if fn.exists():
                 continue
             soup = BeautifulSoup(get(doc["url"]), "html.parser")
-            main_ = soup.find(id="contents") or soup.body or soup
-            text = main_.get_text("\n")
+            for t in soup(["script", "style", "noscript"]):
+                t.decompose()
+            text = (soup.body or soup).get_text("\n")
             text = re.sub(r"\n\s*\n+", "\n", text)
             mdate = re.search(r"\d{4}-\d{2}-\d{2}", text)
             doc["date"] = mdate.group(0) if mdate else ""

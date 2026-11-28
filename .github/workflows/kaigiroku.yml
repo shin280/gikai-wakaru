@@ -1,28 +1,65 @@
 name: 会議録をまとめて取る
-# 説明ページの「分からないこと」を確かめるため、定例会ごとの本会議と委員会の会議録を取り、成果物として保存する（手動で実行）
+# 説明ページの「分からないこと」を確かめるため、定例会ごとの本会議と委員会の会議録を取り、
+# ブランチ kaigiroku-data に保存する（手動で実行）。サイトの公開には使わない。
 on:
   workflow_dispatch:
     inputs:
       sessions:
-        description: "定例会キー（空なら全部。例: 2023-06 2024-03）"
+        description: "定例会キー（空白区切り。空なら全部）"
         required: false
         default: ""
 permissions:
-  contents: read
+  contents: write
 jobs:
-  fetch:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    outputs:
+      keys: ${{ steps.k.outputs.keys }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: k
+        run: |
+          if [ -n "${{ inputs.sessions }}" ]; then ks="${{ inputs.sessions }}"; else ks=$(ls data/sessions | sed 's/.json//'); fi
+          echo "keys=$(printf '%s\n' $ks | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+  fetch:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 3   # 相手のサーバーに負担をかけないよう、同時は3つまで
+      fail-fast: false
+      matrix:
+        key: ${{ fromJson(needs.plan.outputs.keys) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests beautifulsoup4
-      - run: python scripts/fetch_kaigiroku.py kaigiroku_out ${{ inputs.sessions }}
+      - run: python scripts/fetch_kaigiroku.py out ${{ matrix.key }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kaigiroku
-          path: kaigiroku_out
-          retention-days: 30
+          name: kg-${{ matrix.key }}
+          path: out
+          retention-days: 7
+  save:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kg-*
+          merge-multiple: true
+          path: out
+      - name: ブランチ kaigiroku-data に保存
+        run: |
+          git init -q data && cd data
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin kaigiroku-data; then git checkout -q -b kaigiroku-data FETCH_HEAD; else git checkout -q --orphan kaigiroku-data; fi
+          cp -r ../out/* .
+          git add -A
+          git commit -qm "会議録の本文を保存 $(date +%F)" || exit 0
+          git push -q origin kaigiroku-data
