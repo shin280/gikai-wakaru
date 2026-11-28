@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "選ばれた理由"
+    "選ばれた理由（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 11月定例市長記者会見「令和5年12月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02357.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年12月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1471"
     }
+  ],
+  "why": [
+    "市長の提案説明では、旧横浜ゴム平塚製造所記念館の指定管理者を八幡山の洋館運営管理共同事業体にする、としています。委員会では質疑はありませんでした。"
   ]
 }

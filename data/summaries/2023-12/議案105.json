@@ -13,13 +13,18 @@
       "detail": "諸収入・諸支出金ともに1,700千円。"
     }
   ],
-  "unknowns": [
-    "何のお金か"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 11月定例市長記者会見「令和5年12月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02357.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和5年12月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1471"
     }
+  ],
+  "why": [
+    "市長の提案説明では、後期高齢者医療事業特別会計は、加入者への保険料の還付金を増やす、としています。委員会では質疑はありませんでした。"
   ]
 }
