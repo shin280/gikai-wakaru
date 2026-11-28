@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "具体的な中身（このページの資料には載っていません）"
+    "具体的な中身（会議録の抜き出した範囲では確認できていません）"
   ],
   "sources": [
     {
       "title": "平塚市議会 議決結果",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02221.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年12月定例会（第6日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1536"
     }
+  ],
+  "why": [
+    "議員から出された意見書です。"
   ]
 }
