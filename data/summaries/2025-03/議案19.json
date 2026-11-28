@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "具体的に何が変わるか"
+    "具体的に何が変わるか（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 記者発表「令和7年3月市議会定例会の提出案件」（2025年2月13日）",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02831.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和7年3月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1539"
     }
+  ],
+  "why": [
+    "市長の提案説明では、バリアフリー法の施行令などが変わったのに合わせて、条例の表を整える、としています。委員会では質疑はありませんでした。"
   ]
 }
