@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "比率の値"
+    "比率の値（会議録の抜き出した範囲では確認できていません）"
   ],
   "sources": [
     {
@@ -18,6 +18,13 @@
     {
       "title": "平塚市議会 令和7年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02373.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和7年9月定例会（第1日）本文」市長の提案説明・企画政策部長の補足説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1568"
     }
+  ],
+  "why": [
+    "市長の提案説明では、財政健全化法にもとづいて、公営企業の資金不足比率を監査委員の意見をつけて報告する、としています。"
   ]
 }
