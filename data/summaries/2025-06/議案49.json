@@ -8,9 +8,7 @@
       "amount": "362万1千円"
     }
   ],
-  "unknowns": [
-    "総務費で何に使うのか"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 5月定例市長記者会見「令和7年6月市議会定例会の提出案件」",
@@ -19,6 +17,13 @@
     {
       "title": "平塚市議会 令和7年の議決状況",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02373.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和7年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1555"
     }
+  ],
+  "why": [
+    "市長の提案説明では、国民健康保険事業特別会計は、国民健康保険システムの標準化に合わせたシステムの改修費を入れる、としています。委員会では質疑はありませんでした。"
   ]
 }
