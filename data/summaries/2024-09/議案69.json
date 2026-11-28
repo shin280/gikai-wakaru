@@ -8,13 +8,18 @@
       "amount": "5,772万5千円"
     }
   ],
-  "unknowns": [
-    "何に使うのか"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 8月定例市長記者会見「令和6年9月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02636.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年9月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1513"
     }
+  ],
+  "why": [
+    "市長の提案説明では、病院事業会計は、医療過誤の示談に伴う経費を入れる、としています（議案第63号の損害賠償にかかわるもの）。委員会では質疑はありませんでした。"
   ]
 }

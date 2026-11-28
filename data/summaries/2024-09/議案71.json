@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "具体的に何が変わるか"
+    "具体的に何が変わるか（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 記者発表「令和6年9月市議会定例会 追加提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02669.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年9月定例会（第5日）本文」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1521"
     }
+  ],
+  "why": [
+    "追加で出された議案です。市長の提案説明では、国民健康保険法の改正に合わせて、規定を整える、としています。質疑はありませんでした。"
   ]
 }

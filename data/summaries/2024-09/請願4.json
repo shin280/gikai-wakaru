@@ -8,13 +8,17 @@
     }
   ],
   "unknowns": [
-    "請願を出した人・団体",
-    "請願の具体的な項目"
+    "請願を出した人・団体（会議録には出ていません）",
+    "請願の具体的な項目（請願審査報告書に載っていますが、会議録では省略されています）"
   ],
   "sources": [
     {
       "title": "平塚市議会 議決結果",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02221.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年 教育民生常任委員会（9月13日）」",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1912"
     }
   ]
 }

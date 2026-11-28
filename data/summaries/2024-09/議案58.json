@@ -8,12 +8,19 @@
     }
   ],
   "unknowns": [
-    "新しく誰が使えるようになるか"
+    "新しく誰が使えるようになるか（会議録にも出ていません）"
   ],
   "sources": [
     {
       "title": "平塚市 8月定例市長記者会見「令和6年9月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02636.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和6年9月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1513"
     }
+  ],
+  "why": [
+    "市長の提案説明では、平塚市びわ青少年の家を利用できる人の区分を見直す、としています。委員会では質疑はありませんでした。"
   ]
 }
