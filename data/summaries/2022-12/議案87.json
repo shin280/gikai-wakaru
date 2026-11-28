@@ -8,13 +8,18 @@
       "amount": "76万6千円"
     }
   ],
-  "unknowns": [
-    "何の事業の分か（記者発表のページには会計ごとの内訳が載っていません）"
-  ],
+  "unknowns": [],
   "sources": [
     {
       "title": "平塚市 11月定例市長記者会見「令和4年12月市議会定例会の提出案件」",
       "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_01996.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和4年12月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1414"
     }
+  ],
+  "why": [
+    "市長の提案説明では、介護保険事業特別会計は、第三者行為の損害賠償の事務の経費などを増やす、としています。"
   ]
 }
