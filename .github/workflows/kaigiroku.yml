@@ -1,0 +1,28 @@
+name: 会議録をまとめて取る
+# 説明ページの「分からないこと」を確かめるため、定例会ごとの本会議と委員会の会議録を取り、成果物として保存する（手動で実行）
+on:
+  workflow_dispatch:
+    inputs:
+      sessions:
+        description: "定例会キー（空なら全部。例: 2023-06 2024-03）"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - run: python scripts/fetch_kaigiroku.py kaigiroku_out ${{ inputs.sessions }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaigiroku
+          path: kaigiroku_out
+          retention-days: 30
