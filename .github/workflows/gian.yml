@@ -18,11 +18,11 @@ jobs:
       - run: python scripts/fetch_gian_pdfs.py out
       - name: ブランチ kaigiroku-data に保存
         run: |
-          git init -q data && cd data
+          git init -q ../kgdata && cd ../kgdata
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin kaigiroku-data && git checkout -q -b kaigiroku-data FETCH_HEAD
-          cp -r ../out/gian .
+          cp -r ../gikai-wakaru/out/gian .
           git add -A
           git commit -qm "議案書のテキストを保存 $(date +%F)" || exit 0
           git push -q origin kaigiroku-data
