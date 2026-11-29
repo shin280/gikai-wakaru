@@ -1,0 +1,30 @@
+{
+  "headline": "令和6年度の決算で、市の財政が健全かを示す数字（健全化判断比率）を報告",
+  "points": [
+    {
+      "title": "健全化判断比率について",
+      "easy": "令和6年度の決算をもとにした健全化判断比率を、監査委員の意見を付けて議会に報告します。",
+      "detail": "健全化判断比率について。財政健全化法第3条第1項。"
+    }
+  ],
+  "unknowns": [
+    "それぞれの比率の値（会議録の抜き出した範囲では確認できていません）"
+  ],
+  "sources": [
+    {
+      "title": "平塚市 8月定例市長記者会見「令和7年9月市議会定例会の提出案件」",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_02998.html"
+    },
+    {
+      "title": "平塚市議会 令和7年の議決状況",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02373.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和7年9月定例会（第1日）本文」市長の提案説明・企画政策部長の補足説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1568"
+    }
+  ],
+  "why": [
+    "市長の提案説明では、財政健全化法にもとづいて、健全化判断比率を監査委員の意見をつけて報告する、としています。"
+  ]
+}

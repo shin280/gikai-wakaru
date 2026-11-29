@@ -1,0 +1,30 @@
+{
+  "headline": "消防の職員の人数の上限を増やす",
+  "points": [
+    {
+      "title": "平塚市職員定数条例の一部を改正する条例",
+      "easy": "消防吏員の定数を増やすため、職員の定数の表を改めます。",
+      "detail": "平塚市職員定数条例の一部改正。消防吏員の定数を増やすため別表を改める。"
+    }
+  ],
+  "unknowns": [
+    "何人増やすのか（会議録にも出ていません）"
+  ],
+  "sources": [
+    {
+      "title": "平塚市 11月定例市長記者会見「令和4年12月市議会定例会の提出案件」",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_01996.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和4年12月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1414"
+    },
+    {
+      "title": "平塚市議会 会議録「令和4年12月定例会（第6日）本文」委員長報告",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1424"
+    }
+  ],
+  "why": [
+    "市長の提案説明では、消防吏員の定数を増やすため、条例の表を整える、としています。委員会では質疑はありませんでした。"
+  ]
+}
