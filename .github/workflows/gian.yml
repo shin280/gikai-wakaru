@@ -1,6 +1,6 @@
 name: 議案書PDFをまとめて取る
 # 説明ページの「分からないこと」を議案書で確かめるため、市の議案書PDFをテキストにして
-# ブランチ kaigiroku-data の gian/ に保存する（手動で実行）。サイトの公開には使わない。
+# ブランチ kaigiroku-data の gian/ に保存する（手動で実行）。画像のPDFは日本語OCRで読む。サイトの公開には使わない。
 on:
   workflow_dispatch:
 permissions:
@@ -8,21 +8,42 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 300
+    strategy:
+      max-parallel: 3   # 市のサーバーに負担をかけないよう、同時は3つまで
+      fail-fast: false
+      matrix:
+        key: ["2025-03", "2025-06", "2025-09", "2025-12", "2026-03", "2026-06", "2026-09", "2026-12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get install -y poppler-utils && pip install requests beautifulsoup4
-      - run: python scripts/fetch_gian_pdfs.py out
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils tesseract-ocr tesseract-ocr-jpn && pip install requests beautifulsoup4
+      - run: python scripts/fetch_gian_pdfs.py out ${{ matrix.key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gian-${{ matrix.key }}
+          path: out
+          retention-days: 7
+  save:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gian-*
+          merge-multiple: true
+          path: out
       - name: ブランチ kaigiroku-data に保存
         run: |
-          git init -q ../kgdata && cd ../kgdata
+          git init -q kgdata && cd kgdata
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin kaigiroku-data && git checkout -q -b kaigiroku-data FETCH_HEAD
-          cp -r ../gikai-wakaru/out/gian .
+          cp -r ../out/gian .
+          python3 -c "import json,glob;d={};[d.update(json.load(open(f))) for f in sorted(glob.glob('gian/index-*.json'))];json.dump(d,open('gian/index.json','w'),ensure_ascii=False,indent=1)"
           git add -A
-          git commit -qm "議案書のテキストを保存 $(date +%F)" || exit 0
+          git commit -qm "議案書のテキストを保存（OCR込み） $(date +%F)" || exit 0
           git push -q origin kaigiroku-data
