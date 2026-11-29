@@ -45,6 +45,11 @@ for key, label, url in items:
             print("retry", url, ex); time.sleep(10)
     else:
         continue
+    if os.environ.get("PDF_ONLY"):  # 表を目で確かめるため、議案のPDFそのものを残す（予算書は文字が取れるので除く）
+        if "予算" in label:
+            pdf.unlink()
+        print("PDF", key, label, flush=True); time.sleep(2)
+        continue
     txt = d / f"{name}.txt"
     subprocess.run(["pdftotext", "-layout", str(pdf), str(txt)], check=False)
     npages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout or "Pages: 1")[1])
@@ -54,4 +59,5 @@ for key, label, url in items:
     pdf.unlink()
     index.setdefault(key, []).append({"label": label, "url": url, "file": f"{name}.txt"})
     print(key, label, flush=True); time.sleep(2)
-(out / f"index-{ONLY or 'all'}.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+if not os.environ.get("PDF_ONLY"):
+    (out / f"index-{ONLY or 'all'}.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")

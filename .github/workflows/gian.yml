@@ -8,6 +8,10 @@ on:
         description: '定例会キーのJSON配列'
         required: false
         default: '["2025-03","2025-06","2025-09","2025-12","2026-03","2026-06","2026-09","2026-12"]'
+      pdf_only:
+        description: '1ならPDFだけ保存（OCRしない）'
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -26,6 +30,8 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils tesseract-ocr tesseract-ocr-jpn && pip install requests beautifulsoup4
       - run: python scripts/fetch_gian_pdfs.py out ${{ matrix.key }}
+        env:
+          PDF_ONLY: ${{ inputs.pdf_only }}
       - uses: actions/upload-artifact@v4
         with:
           name: gian-${{ matrix.key }}
@@ -48,7 +54,7 @@ jobs:
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin kaigiroku-data && git checkout -q -b kaigiroku-data FETCH_HEAD
           cp -r ../out/gian .
-          python3 -c "import json,glob;d={};[d.update(json.load(open(f))) for f in sorted(glob.glob('gian/index-*.json'))];json.dump(d,open('gian/index.json','w'),ensure_ascii=False,indent=1)"
+          python3 -c "import json,glob;d=json.load(open('gian/index.json')) if __import__('os').path.exists('gian/index.json') else {};[d.update(json.load(open(f))) for f in sorted(glob.glob('gian/index-*.json'))];json.dump(d,open('gian/index.json','w'),ensure_ascii=False,indent=1)"
           git add -A
           git commit -qm "議案書のテキストを保存（OCR込み） $(date +%F)" || exit 0
           git push -q origin kaigiroku-data
