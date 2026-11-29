@@ -164,8 +164,17 @@ def crumbs(*items) -> dict:
 
 
 GC_TAG = ("<script>(function(){if(navigator.webdriver)return;var p=location.pathname;if(p==='/index.html')p='/';"
+          f"var H={{apikey:'{SB_KEY}','Content-Type':'application/json'}};"
+          "try{if(!sessionStorage.getItem('rf')){sessionStorage.setItem('rf','1');var r=document.referrer,h='';try{h=new URL(r).hostname.toLowerCase()}catch(e){}"
+          "if(h!==location.hostname){var s='direct';if(h){s='other';var R=[[/(^|\\.)google\\./,'google'],[/(^|\\.)yahoo\\./,'yahoo'],[/(^|\\.)bing\\.com$/,'bing'],[/duckduckgo\\.com$/,'duckduckgo'],"
+          "[/(chatgpt\\.com|openai\\.com)$/,'chatgpt'],[/perplexity\\.ai$/,'perplexity'],[/gemini\\.google\\.com$/,'gemini'],[/copilot\\.microsoft\\.com$/,'copilot'],"
+          "[/(^|\\.)(x\\.com|twitter\\.com|t\\.co)$/,'x'],[/(^|\\.)line\\.(me|naver\\.jp)$/,'line'],[/(^|\\.)(facebook\\.com|fb\\.com|fb\\.me)$/,'facebook'],[/instagram\\.com$/,'instagram'],"
+          "[/(youtube\\.com|youtu\\.be)$/,'youtube'],[/threads\\.(net|com)$/,'threads'],[/tiktok\\.com$/,'tiktok'],[/(^|\\.)note\\.com$/,'note'],[/(^|\\.)tubehira\\.jp$/,'tubehira'],"
+          "[/hiratsuka\\.kanagawa/,'hiratsuka_city']];"
+          "if(h==='gemini.google.com')s='gemini';else for(var i=0;i<R.length;i++){if(R[i][0].test(h)){s=R[i][1];break}}}"
+          f"fetch('{SB_URL}/rest/v1/rpc/ref',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{s:s}})}}).catch(function(){{}})}}}}}}catch(e){{}}"
           "try{var k='hv'+new Date().toISOString().slice(0,10)+p;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}"
-          f"fetch('{SB_URL}/rest/v1/rpc/hit',{{method:'POST',keepalive:true,headers:{{apikey:'{SB_KEY}','Content-Type':'application/json'}},body:JSON.stringify({{p:p}})}}).catch(function(){{}})"
+          f"fetch('{SB_URL}/rest/v1/rpc/hit',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{p:p}})}}).catch(function(){{}})"
           "})();</script>")
 
 
@@ -178,7 +187,10 @@ def render_access(sessions) -> str:
 <p class="muted" id="c-total"></p></section>
 <section>{h2('毎日の回数（30日間）', 'Daily')}<div id="c-daily" class="daily"></div></section>
 <section>{h2('よく見られているページ', 'Top pages')}<table class="tbl" id="c-top"><tr><th>ページ</th><th>回数</th></tr></table></section>
-<section>{h2('数え方', 'How')}<p>ページを開いたときに「どのページが、いつ開かれたか」だけを記録しています。IPアドレス、名前、メールアドレスなど、人を見分けられる情報は記録していません。Cookieも使っていません。</p></section>
+<section>{h2('どこから来たか（30日間）', 'Where visitors come from')}<table class="tbl" id="c-ref30"><tr><th>来た場所</th><th>回数</th></tr></table>
+<p class="muted" id="c-refnote"></p>
+<details><summary>数え始めてからの合計</summary><table class="tbl" id="c-refall"><tr><th>来た場所</th><th>回数</th></tr></table></details></section>
+<section>{h2('数え方', 'How')}<p>ページを開いたときに「どのページが、いつ開かれたか」だけを記録しています。「どこから来たか」は、サイトに入ってきたときに1回だけ、Google検索・X・LINEなどの大まかな種類だけを記録します。見ていたページのURLや検索した言葉は記録していません。IPアドレス、名前、メールアドレスなど、人を見分けられる情報は記録していません。Cookieも使っていません。</p></section>
 <script>
 (function(){{var T={titles};
 function n(x){{return Number(x).toLocaleString('ja-JP')}}
@@ -189,6 +201,10 @@ document.getElementById('c-total').textContent='数え始めた日（'+(d.since|
 var mx=1;d.daily.forEach(function(x){{if(x.v>mx)mx=x.v}});
 document.getElementById('c-daily').innerHTML=d.daily.length?d.daily.map(function(x){{return '<div class="drow"><span>'+x.d.slice(5).replace('-','/')+'</span><i style="width:'+Math.max(2,x.v/mx*100)+'%"></i><b>'+n(x.v)+'</b></div>'}}).join(''):'<p class="muted">まだ記録がありません。</p>';
 document.getElementById('c-top').innerHTML+=d.top.map(function(x){{var u=x.p==='/'?'index.html':x.p.slice(1);return '<tr><td><a href="'+esc(u)+'">'+esc(T[x.p]||T[(function(){{try{{return decodeURIComponent(x.p)}}catch(e){{return x.p}}}})()]||x.p)+'</a></td><td class="num">'+n(x.v)+'</td></tr>'}}).join('');
+var L={{google:'Google検索',yahoo:'Yahoo!検索',bing:'Bing検索',duckduckgo:'DuckDuckGo',chatgpt:'ChatGPT',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',x:'X（旧Twitter）',line:'LINE',facebook:'Facebook',instagram:'Instagram',youtube:'YouTube',threads:'Threads',tiktok:'TikTok',note:'note',tubehira:'tubehira.jp',hiratsuka_city:'平塚市のサイト',other:'そのほかのサイト',direct:'ブックマーク・直接入力・アプリなど'}};
+function rows(a){{a=a||[];if(!a.length)return '<tr><td colspan="2" class="muted">まだ記録がありません。</td></tr>';var t=0;a.forEach(function(x){{t+=x.v}});return a.map(function(x){{return '<tr><td>'+esc(L[x.s]||x.s)+'</td><td class="num">'+n(x.v)+'（'+Math.round(x.v/t*100)+'%）</td></tr>'}}).join('')}}
+document.getElementById('c-ref30').innerHTML+=rows(d.refs30);document.getElementById('c-refall').innerHTML+=rows(d.refs);
+document.getElementById('c-refnote').textContent='数え始めた日：'+(d.ref_since||'これから')+'。1回の訪問につき1回だけ数えます。';
 }}).catch(function(){{document.getElementById('c-total').textContent='いま数字を読み込めません。時間をおいて開いてください。'}})}})();
 </script>"""
     return page("アクセス数", body, path="access.html", desc="猫でもわかる平塚市議会のアクセス数", ld=[crumbs(("アクセス数", "access.html"))])
