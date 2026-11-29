@@ -16,7 +16,7 @@ def ocr(pdf: Path, txt: Path):
     with tempfile.TemporaryDirectory() as t:
         subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", str(pdf), f"{t}/p"], check=True)
         pages = sorted(Path(t).glob("p-*.png"))
-        subprocess.run(f"ls {t}/p-*.png | xargs -P {os.cpu_count() or 2} -I{{}} tesseract {{}} {{}} -l jpn --psm 6 quiet", shell=True, check=False)
+        subprocess.run(f"ls {t}/p-*.png | xargs -P {os.cpu_count() or 2} -I{{}} tesseract {{}} {{}} -l jpn --psm 6 quiet", shell=True, check=False, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
         txt.write_text("\n\f".join((Path(str(p) + ".txt").read_text(encoding="utf-8", errors="replace") if Path(str(p) + ".txt").exists() else "") for p in pages), encoding="utf-8")
 
 html = requests.get(BILLS_URL, headers=UA, timeout=60).content.decode("utf-8", "replace")

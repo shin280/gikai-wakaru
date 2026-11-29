@@ -3,6 +3,11 @@ name: 議案書PDFをまとめて取る
 # ブランチ kaigiroku-data の gian/ に保存する（手動で実行）。画像のPDFは日本語OCRで読む。サイトの公開には使わない。
 on:
   workflow_dispatch:
+    inputs:
+      keys:
+        description: '定例会キーのJSON配列'
+        required: false
+        default: '["2025-03","2025-06","2025-09","2025-12","2026-03","2026-06","2026-09","2026-12"]'
 permissions:
   contents: write
 jobs:
@@ -13,7 +18,7 @@ jobs:
       max-parallel: 3   # 市のサーバーに負担をかけないよう、同時は3つまで
       fail-fast: false
       matrix:
-        key: ["2025-03", "2025-06", "2025-09", "2025-12", "2026-03", "2026-06", "2026-09", "2026-12"]
+        key: ${{ fromJson(inputs.keys) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
