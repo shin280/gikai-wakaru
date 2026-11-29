@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "ほかに応募した団体（会議録の抜き出した範囲では確認できていません）"
+    "ほかに応募した団体（議案書に載っているのは施設の名前、任せる団体、期間だけです）"
   ],
   "sources": [
     {
@@ -22,6 +22,10 @@
     {
       "title": "平塚市議会 会議録「令和7年 環境厚生常任委員会（12月12日）」",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1812"
+    },
+    {
+      "title": "平塚市「令和7年12月定例会 提出議案(2)」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200190047.pdf"
     }
   ],
   "why": [

@@ -9,7 +9,7 @@
     }
   ],
   "unknowns": [
-    "開園の時期（会議録の抜き出した範囲では確認できていません）"
+    "開園の時期（議案書に載っているのは契約金額と相手方だけで、会議録の抜き出した範囲でも確認できていません）"
   ],
   "sources": [
     {
@@ -27,6 +27,10 @@
     {
       "title": "平塚市議会 会議録「令和7年 総務経済常任委員会（9月11日）」",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1698"
+    },
+    {
+      "title": "平塚市「令和7年9月定例会 提出議案（3分の3）」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200184746.pdf"
     }
   ],
   "why": [

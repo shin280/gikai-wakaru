@@ -12,7 +12,7 @@
     "もとの契約 2億5,850万円 → 変更後 2億6,004万円"
   ],
   "unknowns": [
-    "改修が終わる時期（会議録にも出ていません）"
+    "改修が終わる時期（議案書に載っているのは契約金額と相手方だけで、会議録にも出ていません）"
   ],
   "sources": [
     {
@@ -22,6 +22,10 @@
     {
       "title": "平塚市議会 会議録「令和8年9月定例会（第1日）本文」市長の提案説明",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2725"
+    },
+    {
+      "title": "平塚市「令和8年9月定例会 提出議案(2)」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200207385.pdf"
     }
   ],
   "why": [

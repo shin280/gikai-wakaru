@@ -9,7 +9,7 @@
     }
   ],
   "unknowns": [
-    "工事の期間（会議録にも出ていません）"
+    "工事の期間（議案書に載っているのは契約金額と相手方だけで、会議録にも出ていません）"
   ],
   "sources": [
     {
@@ -19,6 +19,10 @@
     {
       "title": "平塚市議会 会議録「令和7年3月定例会（第1日）本文」市長の提案説明",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1539"
+    },
+    {
+      "title": "平塚市「令和7年3月定例会 提出議案(2)」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200166609.pdf"
     }
   ],
   "why": [

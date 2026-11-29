@@ -8,7 +8,7 @@
     }
   ],
   "unknowns": [
-    "決算の数字（会議録の提案説明にも出ていません）"
+    "決算の数字（議案書では「別冊のとおり提出」とされていて、市のサイトの議案書PDFには別冊が入っていません）"
   ],
   "sources": [
     {
@@ -22,6 +22,10 @@
     {
       "title": "平塚市議会 会議録「令和7年6月定例会（第1日）本文」市長の提案説明",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1555"
+    },
+    {
+      "title": "平塚市「令和7年6月定例会 提出議案(2)」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200180018.pdf"
     }
   ],
   "why": [

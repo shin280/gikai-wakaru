@@ -29,7 +29,7 @@
     }
   ],
   "unknowns": [
-    "工事費が今後の物価や人件費の変動でどうなるか"
+    "工事費が今後の物価や人件費の変動でどうなるか（議案書に載っているのは契約金額22億円と相手方だけです）"
   ],
   "sources": [
     {
@@ -47,6 +47,10 @@
     {
       "title": "平塚市議会 会議録「令和8年6月定例会（第1日）本文」市長の提案説明",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2696"
+    },
+    {
+      "title": "平塚市「令和8年6月定例会 提出議案」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200202824.pdf"
     }
   ],
   "why": [

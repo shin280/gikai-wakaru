@@ -6,10 +6,15 @@
       "easy": "『JAPONIJA MAŽOJI ENCIKLOPEDIJA』という本を買う契約です。",
       "detail": "物品購入契約の締結について。品目『JAPONIJA　MAŽOJI　ENCIKLOPEDIJA』、相手方は株式会社かまくら春秋社。",
       "amount": "2,693万4,600円"
+    },
+    {
+      "title": "何冊買うか",
+      "easy": "買うのは『JAPONIJA MAŽOJI ENCIKLOPEDIJA』3,300冊です。契約の相手は株式会社かまくら春秋社（鎌倉市）です。",
+      "detail": "議案第77号。品名及び数量：3,300冊。契約金額26,934,600円。"
     }
   ],
   "unknowns": [
-    "本をどこに、どう配るか（会議録では「できるだけ広く活用したい」との答弁にとどまります）"
+    "本をどこに、どう配るか（議案書には配り先は載っていません。会議録では「できるだけ広く活用したい」との答弁にとどまります）"
   ],
   "sources": [
     {
@@ -23,6 +28,10 @@
     {
       "title": "平塚市議会 会議録「令和8年 教育民生常任委員会（9月14日）」",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2744"
+    },
+    {
+      "title": "平塚市「令和8年9月定例会 提出議案(2)」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200207385.pdf"
     }
   ],
   "why": [

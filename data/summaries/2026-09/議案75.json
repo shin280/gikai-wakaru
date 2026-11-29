@@ -19,7 +19,7 @@
     }
   ],
   "unknowns": [
-    "新しいシステムに切り替わる時期"
+    "新しいシステムに切り替わる時期（議案書に載っているのは契約金額と相手方だけで、会議録にも出ていません）"
   ],
   "sources": [
     {
@@ -29,6 +29,10 @@
     {
       "title": "平塚市議会 会議録「令和8年 都市建設常任委員会（9月11日）」",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2739"
+    },
+    {
+      "title": "平塚市「令和8年9月定例会 提出議案(2)」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200207385.pdf"
     }
   ],
   "why": [
