@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 BILLS_URL = "https://www.city.hiratsuka.kanagawa.jp/keikaku/page-c_02457.html"
 UA = {"User-Agent": "gikai-wakaru (https://gikai.tubehira.jp/)"}
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "out") / "gian"
-html = requests.get(BILLS_URL, headers=UA, timeout=60).text
+html = requests.get(BILLS_URL, headers=UA, timeout=60).content.decode("utf-8", "replace")
 soup = BeautifulSoup(html, "html.parser")
 print("html", len(html), "pdf links", sum(1 for a in soup.find_all("a") if a.get("href","").lower().endswith(".pdf")))
 print([h.get_text(strip=True)[:30] for h in soup.find_all(re.compile("^h[1-6]$"))][:30])
