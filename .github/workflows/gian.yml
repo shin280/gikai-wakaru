@@ -1,0 +1,28 @@
+name: 議案書PDFをまとめて取る
+# 説明ページの「分からないこと」を議案書で確かめるため、市の議案書PDFをテキストにして
+# ブランチ kaigiroku-data の gian/ に保存する（手動で実行）。サイトの公開には使わない。
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y poppler-utils && pip install requests beautifulsoup4
+      - run: python scripts/fetch_gian_pdfs.py out
+      - name: ブランチ kaigiroku-data に保存
+        run: |
+          git init -q data && cd data
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin kaigiroku-data && git checkout -q -b kaigiroku-data FETCH_HEAD
+          cp -r ../out/gian .
+          git add -A
+          git commit -qm "議案書のテキストを保存 $(date +%F)" || exit 0
+          git push -q origin kaigiroku-data
