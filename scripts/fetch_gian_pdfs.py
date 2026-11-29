@@ -10,10 +10,13 @@ UA = {"User-Agent": "gikai-wakaru (https://gikai.tubehira.jp/)"}
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "out") / "gian"
 html = requests.get(BILLS_URL, headers=UA, timeout=60).text
 soup = BeautifulSoup(html, "html.parser")
+print("html", len(html), "pdf links", sum(1 for a in soup.find_all("a") if a.get("href","").lower().endswith(".pdf")))
+print([h.get_text(strip=True)[:30] for h in soup.find_all(re.compile("^h[1-6]$"))][:30])
+out.mkdir(parents=True, exist_ok=True)
 cur, items = None, []
-for el in soup.find_all(["h2", "h3", "h4", "a"]):
+for el in soup.find_all(re.compile("^(h[1-6]|a)$")):
     if el.name != "a":
-        m = re.search(r"令和(\d+)年(\d+)月定例会", el.get_text())
+        m = re.search(r"令和(\d+)年(\d+)月定例会", el.get_text().translate(str.maketrans("０１２３４５６７８９", "0123456789")))
         cur = f"{2018 + int(m[1])}-{int(m[2]):02d}" if m else None
     elif cur and el.get("href", "").lower().endswith(".pdf"):
         items.append((cur, el.get_text(" ", strip=True), requests.compat.urljoin(BILLS_URL, el["href"])))
