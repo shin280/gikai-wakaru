@@ -7,12 +7,12 @@
   "pdfs": [
     {
       "session": "令和8年12月定例会",
-      "title": "提出予定議案(1)",
+      "title": "提出議案(1)",
       "url": "https://www.city.hiratsuka.kanagawa.jp/common/200211854.pdf"
     },
     {
       "session": "令和8年12月定例会",
-      "title": "提出予定議案(2)",
+      "title": "提出議案(2)",
       "url": "https://www.city.hiratsuka.kanagawa.jp/common/200211870.pdf"
     },
     {
@@ -24,6 +24,11 @@
       "session": "令和8年12月定例会",
       "title": "令和8年度12月(第2回)一般会計・特別会計・公営企業会計補正予算書",
       "url": "https://www.city.hiratsuka.kanagawa.jp/common/200211851.pdf"
+    },
+    {
+      "session": "令和8年12月定例会",
+      "title": "提出追加議案",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200212195.pdf"
     }
   ],
   "items": [
@@ -34,7 +39,7 @@
       "sub": null,
       "label": "議案第92号",
       "title": "平塚市一般職員の給与に関する条例等の一部を改正する条例",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案93",
@@ -43,7 +48,7 @@
       "sub": null,
       "label": "議案第93号",
       "title": "令和8年度平塚市一般会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案94",
@@ -52,7 +57,7 @@
       "sub": null,
       "label": "議案第94号",
       "title": "令和8年度平塚市競輪事業特別会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案95",
@@ -61,7 +66,7 @@
       "sub": null,
       "label": "議案第95号",
       "title": "令和8年度平塚市国民健康保険事業特別会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案96",
@@ -70,7 +75,7 @@
       "sub": null,
       "label": "議案第96号",
       "title": "令和8年度平塚市水産物地方卸売市場事業特別会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案97",
@@ -79,7 +84,7 @@
       "sub": null,
       "label": "議案第97号",
       "title": "令和8年度平塚市介護保険事業特別会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案98",
@@ -88,7 +93,7 @@
       "sub": null,
       "label": "議案第98号",
       "title": "令和8年度平塚市後期高齢者医療事業特別会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "議案99",
@@ -97,7 +102,7 @@
       "sub": null,
       "label": "議案第99号",
       "title": "令和8年度平塚市下水道事業会計補正予算",
-      "result": null
+      "result": "可決"
     },
     {
       "id": "報告13",
@@ -287,8 +292,17 @@
       "label": "議案第119号",
       "title": "令和8年度平塚市病院事業会計補正予算",
       "result": null
+    },
+    {
+      "id": "議案120",
+      "kind": "議案",
+      "number": 120,
+      "sub": null,
+      "label": "議案第120号",
+      "title": "監査委員の選任について",
+      "result": "同意"
     }
   ],
   "first_seen": "2026-11-27T12:38:28+09:00",
-  "updated": "2026-11-27T12:38:28+09:00"
+  "updated": "2026-12-01T00:31:12+09:00"
 }
