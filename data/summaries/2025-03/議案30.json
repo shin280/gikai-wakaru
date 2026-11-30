@@ -9,7 +9,7 @@
     }
   ],
   "unknowns": [
-    "この会計の予算額と主な事業（会議録の抜き出した範囲では確認できていません）"
+    "主な事業（予算書のPDFは表の文字が機械で読めない形式で、会議録でも会計ごとには確認できていません）"
   ],
   "sources": [
     {
@@ -19,6 +19,10 @@
     {
       "title": "平塚市議会 会議録「令和7年3月定例会（第2日）本文」総括質問",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1541"
+    },
+    {
+      "title": "平塚市「令和7年度平塚市特別会計・公営企業会計予算書」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200166612.pdf"
     }
   ],
   "why": [
