@@ -13,7 +13,7 @@
     }
   ],
   "unknowns": [
-    "新しい委員の任期の終わり"
+    "新しい委員の任期の終わり（議案書に載っているのは氏名だけです）"
   ],
   "sources": [
     {
@@ -23,6 +23,10 @@
     {
       "title": "平塚市議会 会議録「令和5年9月定例会（第6日）本文」",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1468"
+    },
+    {
+      "title": "平塚市「令和5年9月定例会 追加提出議案」（議案書PDF。市のサイトからは消えているため、インターネットアーカイブの保存分）",
+      "url": "https://web.archive.org/web/2026/https://www.city.hiratsuka.kanagawa.jp/common/200140974.pdf"
     }
   ]
 }

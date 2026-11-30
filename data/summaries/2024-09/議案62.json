@@ -9,7 +9,7 @@
     }
   ],
   "unknowns": [
-    "工事の期間（会議録の抜き出した範囲では確認できていません）"
+    "工事の期間（議案書に載っているのは契約金額と相手方だけです）"
   ],
   "sources": [
     {
@@ -23,6 +23,10 @@
     {
       "title": "平塚市議会 会議録「令和6年 総務経済常任委員会（9月12日）」",
       "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=1693"
+    },
+    {
+      "title": "平塚市「令和6年9月定例会 提出議案」（議案書PDF。市のサイトからは消えているため、インターネットアーカイブの保存分）",
+      "url": "https://web.archive.org/web/2026/https://www.city.hiratsuka.kanagawa.jp/common/200161097.pdf"
     }
   ],
   "why": [
