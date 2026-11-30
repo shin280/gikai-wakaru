@@ -5,15 +5,24 @@
       "title": "固定資産評価員の選任について",
       "easy": "市長が出した「固定資産評価員の選任について」の議案に、議会が同意しました。",
       "detail": "固定資産評価員の選任について。同意。"
+    },
+    {
+      "title": "選ばれた人",
+      "easy": "選ばれたのは市川誠さんです。",
+      "detail": "議案第30号。令和5年5月16日提出。"
     }
   ],
   "unknowns": [
-    "選ばれた人の名前と任期（このページの資料には載っていません）"
+    "任期（議案書に載っているのは氏名だけです）"
   ],
   "sources": [
     {
       "title": "平塚市議会 議決結果",
       "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02221.html"
+    },
+    {
+      "title": "平塚市「令和5年5月臨時会 提出議案」（議案書PDF。市のサイトからは消えているため、インターネットアーカイブの保存分）",
+      "url": "https://web.archive.org/web/2026/https://www.city.hiratsuka.kanagawa.jp/common/200134107.pdf"
     }
   ]
 }
