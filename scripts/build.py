@@ -651,6 +651,9 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
     # 同じ見出しの議案がほかにもあるときは、title に定例会と番号を足して区別する
     full = f'{headline}（{s["name"]}・{it["label"]}）' if headline in DUP_HEADLINES else ""
+    if len(full) > 64:  # 長すぎるときは、番号と重なる前置き「市民からのお願い（請願）」と「定例会」を title だけ省く
+        hl = headline.removeprefix("市民からのお願い（請願）")
+        full = f'{hl}（{s["name"].replace("定例会", "")}・{it["label"]}）'
     if not full and len(headline) > 48:  # 長い見出しは、サイト名を付けずに title にする（検索結果で途中で切れないように）
         full = headline
     body += also_read_html(f"b/{slug}.html")
