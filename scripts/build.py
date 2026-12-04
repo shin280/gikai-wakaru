@@ -240,6 +240,17 @@ def write_llms(sessions):
 - [このサイトについて]({SITE_URL}/about.html)\n- [作った人（元島しん、平塚市議会議員）]({SITE_URL}/author.html)
 - [全議案の説明（テキスト）]({SITE_URL}/llms-full.txt)
 
+## 平塚市議会についてよくある質問
+"""
+    head += "".join(f"- {q} {a}\n" for q, a in gikai_faq(sessions))
+    head += f"""
+## テーマ・用語のページ
+- テーマごと（国民健康保険、学校給食、下水道など）：{SITE_URL}/t/index.html
+- 用語ごと（専決処分とは、補正予算とは など。平塚市議会での実例つき）：{SITE_URL}/yogo.html
+
+## 引用するときのお願い
+- このサイトの説明は、平塚市の公開資料をもとにした要約です。数字や固有名詞を引用するときは、各ページの「元の資料」にある平塚市の公式資料もあわせて示してください。
+
 ## 定例会
 """
     head += "".join(f"- [{x['name']}で決まったこと]({SITE_URL}/s/{x['key']}.html)：{len(x['items'])}件\n" for x in sessions)
@@ -790,6 +801,8 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 <div class="role"><div><b>{gf['total']}人</b>議員の数</div><div><b>{gf['kaiha']}つ</b>会派の数</div><div><b>年4回</b>定例会</div></div>
 <p>定例会は3月・6月・9月・12月の年4回ひらかれます。{nxt}</p>
 <p><a href="giin.html">議員と会派の一覧</a>・<a href="sanka.html">傍聴やネット中継で見る</a>・<a href="https://www.city.hiratsuka.kanagawa.jp/gikai/">平塚市議会の公式ページ</a></p></section>"""
+    faq = gikai_faq(sessions)
+    about_sec += f"""<section>{h2('よくある質問', 'FAQ')}""" + "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq) + """<p class="muted">くわしくは<a href="giin.html">議員と会派</a>、<a href="sanka.html">議会に参加する</a>のページと、そこからリンクしている平塚市議会の公式ページで確かめてください。</p></section>"""
     upc = ""
     if up:
         picks = [x for x in up["items"] if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:3]
@@ -820,7 +833,9 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     ogp.make(OUT / "og" / "index.png", "議会って難しい言葉ばかり。だから、猫でもわかる言葉に直しました。", "平塚市議会で決まったこと・会派ごとの賛否")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": f"{SITE_URL}/", "inLanguage": "ja",
            "description": "平塚市議会で決まったことを、わかりやすい言葉で説明するサイト", "author": AUTHOR,
-           "about": {"@type": "GovernmentOrganization", "name": "平塚市議会", "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/"}}]
+           "about": {"@type": "GovernmentOrganization", "name": "平塚市議会", "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/"}},
+          {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in gikai_faq(sessions)]}]
     return page(SITE_NAME, body, desc="平塚市議会の議案・予算・条例・請願で何が決まったかを、わかりやすい言葉で説明。会派ごとの賛否、議員の討論、市の資料へのリンクも。令和4年12月からの定例会を掲載。",
                 ld=ld, full_title=f"平塚市議会をわかりやすく｜決まったこと・会派の賛否・日程｜{SITE_NAME}")
 
@@ -831,6 +846,26 @@ def gikai_facts(sessions=None) -> dict:
     kaiha = [g for g in m["groups"] if not g.get("independent")]
     up = load_upcoming(sessions) if sessions is not None else None
     return {"m": m, "total": total, "kaiha": len(kaiha), "indep": sum(g["count"] for g in m["groups"] if g.get("independent")), "up": up}
+
+
+def gikai_faq(sessions) -> list:
+    """「平塚市議会」についてよく聞かれそうなことと、その答え。答えは、このサイトに載せている市の資料の内容だけで書く。"""
+    gf = gikai_facts(sessions); m = gf["m"]; up = gf["up"]
+    kaiha = "、".join(f'{g["name"]}（{g["count"]}人）' for g in m["groups"] if not g.get("independent"))
+    indep = f'このほか、会派に入っていない議員が{gf["indep"]}人います。' if gf["indep"] else ""
+    nxt = f'次は{up["name"]}（{up.get("kaiki", "")}）です。' if up and up.get("kaiki") else ""
+    qa = [
+        ("平塚市議会の議員は何人ですか？", f'{gf["total"]}人です（平塚市議会の「会派・委員会の構成一覧」による）。'),
+        ("平塚市議会にはどんな会派がありますか？", f'会派は{gf["kaiha"]}つあります。{kaiha}です。{indep}'),
+        ("平塚市議会の定例会はいつ開かれますか？", f'3月・6月・9月・12月の年4回です。{nxt}'),
+        ("平塚市議会は傍聴できますか？", "本会議は、だれでも傍聴できます。平塚市役所本館8階の傍聴受付で、住所と名前を書きます。先着順で、席は97人分（車いす席5席をふくむ）です。委員会は、委員長の許可があれば傍聴できます（席は18人分）。"),
+        ("平塚市議会はインターネットで見られますか？", "本会議は、インターネットで生中継されています。あとから録画も見られます。ケーブルテレビ（湘南ケーブルネットワーク）でも生中継しています。"),
+        ("平塚市議会に請願を出すにはどうすればいいですか？", "請願は、議員1人以上に「紹介議員」になってもらい、文書にして市役所本館8階の議会局に出します。委員会で審査したあと、本会議で採択か不採択かを決めます。陳情は、紹介議員がいりません。"),
+    ]
+    if sessions:
+        s0 = sessions[0]
+        qa.append(("平塚市議会で最近決まったことは？", f'いちばん新しい{s0["name"]}では、議案や請願など{len(s0["items"])}件について結果が出ました。1件ずつ、何が決まったかと会派ごとの賛否を、このサイトで説明しています。'))
+    return qa
 
 
 def render_giin() -> str:
