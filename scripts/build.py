@@ -513,7 +513,7 @@ def terms_html(it, sm):
     ts = glossary.found_in(text + " " + (it["result"] or ""))
     if not ts:
         return ""
-    lis = "".join(f'<li><a href="../yogo.html#{glossary.slug(t[0])}"><b>{e(t[0])}</b></a>：{e(t[2][:60])}{"…" if len(t[2]) > 60 else ""}</li>' for t in ts)
+    lis = "".join(f'<li><a href="../y/{e(term_file(t))}.html"><b>{e(t[0])}</b></a>：{e(t[2][:60])}{"…" if len(t[2]) > 60 else ""}</li>' for t in ts)
     return f"<section>{h2('このページに出てくる言葉', 'Glossary')}<ul>{lis}</ul></section>"
 
 
@@ -1181,10 +1181,46 @@ def render_author() -> str:
                 ld=[crumbs(("作った人", "author.html")), person])
 
 
+def term_file(t) -> str:
+    return t[0].split("（")[0]
+
+
+def term_examples(sessions, t, limit=12):
+    """その言葉が件名に出てくる議案（新しい順）。件名だけで判定し、推測はしない。"""
+    words = [t[0].split("（")[0]] + t[4]
+    out = []
+    for s in reversed(sessions):
+        for it in s["items"]:
+            if any(w in it["title"] for w in words):
+                out.append((s, it))
+    return out[:limit], len(out)
+
+
+def render_term(t, sessions) -> str:
+    name = term_file(t)
+    ex, n = term_examples(sessions, t)
+    rows = "".join(item_row(s, it) for s, it in ex)
+    exsec = (f'<section>{h2("平塚市議会での実例", "Examples")}<p class="muted">件名にこの言葉（または関係する言葉）が出てくる議案です。全部で{n}件あり、新しいものから{len(ex)}件を載せています。</p>{rows}</section>'
+             if ex else "")
+    others = "".join(f'<a class="chip area" href="{e(term_file(o))}.html">{e(o[0])}</a>' for o in glossary.TERMS if o is not t)
+    body = f"""<h1>{e(t[0])}とは</h1>
+<p class="muted">読み方：{e(t[1])}</p>
+<section>{h2('意味', 'Meaning')}<p>{e(t[2])}</p><p class="src">出典：<a href="{e(t[3][1])}">{e(t[3][0])}</a></p>
+<p class="muted">市議会や市役所が公開している用語解説をもとに、短く言い直しています。言葉の使い方は議会によって違うことがあるので、出典もあわせて見てください。</p></section>
+{exsec}
+<section>{h2('ほかの言葉', 'More')}<div class="chips" style="justify-content:flex-start">{others}</div><p><a href="../yogo.html">用語集にもどる</a></p></section>"""
+    dt = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": t[0], "description": t[2], "url": f"{SITE_URL}/y/{name}.html",
+          "inDefinedTermSet": f"{SITE_URL}/yogo.html"}
+    return page(f"{t[0]}とは", body, depth=1, path=f"y/{name}.html",
+                desc=f"{t[0]}（{t[1]}）とは。{t[2][:70]}" + (f" 平塚市議会での実例{n}件つき。" if ex else ""),
+                ld=[crumbs(("用語集", "yogo.html"), (t[0], f"y/{name}.html")), dt],
+                full_title=f"{t[0]}とは？意味をわかりやすく" + ("（平塚市議会の実例つき）" if ex else "") + f"｜{SITE_NAME}")
+
+
 def render_glossary() -> str:
     items = ""
     for t in glossary.TERMS:
-        items += f'<dt id="{glossary.slug(t[0])}">{e(t[0])}<small>{e(t[1])}</small></dt><dd>{e(t[2])}</dd><dd class="src">出典：<a href="{e(t[3][1])}">{e(t[3][0])}</a></dd>'
+        items += f'<dt id="{glossary.slug(t[0])}"><a href="y/{e(term_file(t))}.html">{e(t[0])}</a><small>{e(t[1])}</small></dt><dd>{e(t[2])}</dd><dd class="src">出典：<a href="{e(t[3][1])}">{e(t[3][0])}</a></dd>'
     body = f"""<h1>議会の言葉の説明</h1>
 <p class="muted">議案や結果によく出てくる言葉を、市議会や市役所が公開している用語解説をもとに、短く言い直しています。言葉の使い方は議会によって違うことがあるので、出典もあわせて見てください。</p>
 <section>{h2('用語集', 'Glossary')}<dl class="terms">{items}</dl></section>"""
@@ -1217,6 +1253,9 @@ def main():
     (OUT / "index.html").write_text(render_index(sessions, last), encoding="utf-8")
     (OUT / "about.html").write_text(render_about(), encoding="utf-8")
     (OUT / "yogo.html").write_text(render_glossary(), encoding="utf-8")
+    (OUT / "y").mkdir(exist_ok=True)
+    for t in glossary.TERMS:
+        (OUT / "y" / f"{term_file(t)}.html").write_text(render_term(t, sessions), encoding="utf-8")
     (OUT / "riyuu.html").write_text(render_reason(), encoding="utf-8")
     (OUT / "giin.html").write_text(render_giin(), encoding="utf-8")
     (OUT / "author.html").write_text(render_author(), encoding="utf-8")
