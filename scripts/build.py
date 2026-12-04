@@ -237,6 +237,8 @@ def write_llms(sessions):
 - [地区・地名から探す]({SITE_URL}/area/index.html)
 - [議会に参加する（傍聴・中継・請願）]({SITE_URL}/sanka.html)
 - [議会の言葉の説明（用語集）]({SITE_URL}/yogo.html)
+- [賛成と反対に分かれた議案の一覧]({SITE_URL}/wareta.html)
+- [数字で見る平塚市議会（件数・全会一致の割合・当初予算の移り変わり）]({SITE_URL}/suji.html)
 - [このサイトについて]({SITE_URL}/about.html)\n- [作った人（元島しん、平塚市議会議員）]({SITE_URL}/author.html)
 - [全議案の説明（テキスト）]({SITE_URL}/llms-full.txt)
 
@@ -302,7 +304,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
 <main class="wrap">{furigana.add(body)}{share_html(title if path else SITE_NAME, url) if path != "404.html" else ""}
 <footer><img class="footcat" src="{root}cat-sit-sm.png" alt="">
 <p class="kidwrap"><button type="button" id="kidbtn" aria-pressed="false">小学生モード</button></p>
-<nav class="fnav" aria-label="サイトの案内"><div><b>調べる</b><a href="{root}index.html">最近決まったこと</a><a href="{root}kore.html">これから決まること</a><a href="{root}t/index.html">テーマから探す</a><a href="{root}area/index.html">地区・地名から探す</a><a href="{root}giin.html">議員と会派</a><a href="{root}yogo.html">議会の言葉の説明</a></div>
+<nav class="fnav" aria-label="サイトの案内"><div><b>調べる</b><a href="{root}index.html">最近決まったこと</a><a href="{root}kore.html">これから決まること</a><a href="{root}t/index.html">テーマから探す</a><a href="{root}area/index.html">地区・地名から探す</a><a href="{root}giin.html">議員と会派</a><a href="{root}suji.html">数字で見る</a><a href="{root}yogo.html">議会の言葉の説明</a></div>
 <div><b>参加する</b><a href="{root}sanka.html">議会に参加する</a><a href="{report}">間違いを報告する</a></div>
 <div><b>このサイト</b><a href="{root}about.html">このサイトについて</a><a href="{root}riyuu.html">作った理由</a><a href="{root}author.html">作った人</a>{('<a href="' + root + 'access.html">アクセス数</a>') if GC_CODE else ''}<a href="https://github.com/{REPO}">しくみ（GitHub）</a></div></nav>
 <p class="fnote">運営：<a href="{root}author.html">元島しん</a>（平塚市議会議員・しらさぎ・無所属クラブ所属）。会派ごとの賛否は、すべての会派を同じ形で、議会だよりの記載のとおりに載せています。</p>
@@ -826,7 +828,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 {about_sec}
 {ex}
 <section id="sessions">{h2('定例会ごとの一覧','Sessions')}{rows or '<p>まだデータがありません。</p>'}</section>
-<section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a></div></section>
+<section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
 </div>
 <p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}{GACHA_JS}"""
     (OUT / "search.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1252,6 +1254,104 @@ def render_term(t, sessions) -> str:
                 full_title=f"{t[0]}とは？意味をわかりやすく" + ("（平塚市議会の実例つき）" if ex else "") + f"｜{SITE_NAME}")
 
 
+AMT_RE = re.compile(r"(?:[\d,]+億)?[\d,]+万円|[\d,]+億円")
+ACCOUNTS = [("一般会計", "ふだんの予算"), ("競輪事業特別会計", "競輪"), ("国民健康保険事業特別会計", "国民健康保険"), ("水産物地方卸売市場事業特別会計", "魚の卸売市場"),
+            ("介護保険事業特別会計", "介護保険"), ("後期高齢者医療事業特別会計", "75歳以上の医療保険"), ("病院事業会計", "市民病院"), ("下水道事業会計", "下水道")]
+
+
+def budget_table(sessions):
+    """当初予算の額（会計ごと・年度ごと）。各議案の説明に載せている額をそのまま並べる。"""
+    data = {}
+    for s in sessions:
+        for it in s["items"]:
+            m = re.match(r"^令和\s*(\d+)\s*年度平塚市(.+?)予算$", it["title"])
+            if not m or "補正" in it["title"]:
+                continue
+            sm = load_json(summary_path(s["key"], it["id"])) or {}
+            amt = next((p["amount"] for p in sm.get("points", []) if p.get("amount")), None)
+            if not amt:
+                txt = sm.get("headline", "") + " " + " ".join(p.get("easy", "") for p in sm.get("points", []) if "予算額" in p.get("title", ""))
+                mm = AMT_RE.search(txt)
+                amt = mm.group(0) if mm else None
+            data.setdefault(int(m[1]), {})[m[2]] = (amt, f'b/{s["key"]}-{bill_slug(it["id"])}.html')
+    return data
+
+
+def render_suji(sessions) -> str:
+    # 1. 定例会ごとの件数
+    rows = ""; tot = 0; tot_un = 0; tot_ag = 0; tot_v = 0
+    results = {}
+    for s in sessions:
+        vf = load_json(DATA / "votes" / f"{s['key']}.json")
+        n = len(s["items"]); tot += n
+        for it in s["items"]:
+            rk = it.get("result") or ("報告（議決はしないもの）" if it["kind"] == "報告" else "結果待ち")
+            results[rk] = results.get(rk, 0) + 1
+        if vf:
+            ag = sum(1 for it in s["items"] if any("反対" in x for x in vf["votes"].get(it["id"], {}).values()))
+            hv = sum(1 for it in s["items"] if it["id"] in vf["votes"])
+            tot_ag += ag; tot_un += hv - ag; tot_v += hv
+            rows += f'<tr><td><a href="s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{n}</td><td class="num">{hv - ag}</td><td class="num">{ag}</td></tr>'
+        else:
+            rows += f'<tr><td><a href="s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{n}</td><td class="num">—</td><td class="num">—</td></tr>'
+    pct = f"{tot_un / tot_v * 100:.0f}" if tot_v else "—"
+    res_rows = "".join(f'<tr><td>{e(k)}</td><td class="num">{v}</td></tr>' for k, v in sorted(results.items(), key=lambda x: -x[1]))
+    # 2. 当初予算
+    bt = budget_table(sessions); years = sorted(bt)
+    bhead = "".join(f"<th>令和{y}年度</th>" for y in years)
+    brows = ""
+    for acc, easy in ACCOUNTS:
+        cells = ""
+        for y in years:
+            v = bt[y].get(acc)
+            cells += f'<td class="num">{f"""<a href="{v[1]}">{e(v[0])}</a>""" if v and v[0] else ("<a href=" + chr(34) + v[1] + chr(34) + ">説明を見る</a>" if v else "—")}</td>'
+        brows += f"<tr><td><b>{e(easy)}</b><br><small class=\"muted\">{e(acc)}</small></td>{cells}</tr>"
+    # 3. 請願
+    pet = [(s, it) for s in sessions for it in s["items"] if it["id"].startswith("請願")]
+    pres = {}
+    for _, it in pet:
+        pres[it.get("result") or "結果待ち"] = pres.get(it.get("result") or "結果待ち", 0) + 1
+    pet_txt = "、".join(f"{k}{v}件" for k, v in sorted(pres.items(), key=lambda x: -x[1]))
+    first, last = sessions[-1]["name"], sessions[0]["name"]
+    body = f"""<h1>数字で見る平塚市議会</h1>
+<p class="muted">このサイトに載せている{e(first)}から{e(last)}までの{len(sessions)}回の定例会を、数字でまとめました。もとの数字は、平塚市議会の「議決結果」と「ひらつか議会だより」、各議案の資料です。数え方はページの下に書いています。</p>
+<div class="role"><div><b>{tot}件</b>議案・報告・請願など</div><div><b>{pct}%</b>全会一致の割合</div><div><b>{len(pet)}件</b>請願</div></div>
+<section>{h2('定例会ごとの件数', 'By session')}<table class="tbl"><tr><th>定例会</th><th>件数</th><th>全会一致</th><th>反対があったもの</th></tr>{rows}</table>
+<p><a href="wareta.html">反対があった{tot_ag}件の一覧を見る</a></p>
+<p class="muted">「全会一致」「反対があったもの」は、会派ごとの賛否が「ひらつか議会だより」に載っている議案だけを数えています（合わせて{tot_v}件。全会一致{tot_un}件、反対があったもの{tot_ag}件）。「—」は、議会だよりがまだ出ていない定例会です。</p></section>
+<section>{h2('結果の内訳', 'Results')}<table class="tbl"><tr><th>結果</th><th>件数</th></tr>{res_rows}</table>
+<p class="muted">結果の呼び方は議案の種類で変わります（<a href="y/議決の呼び方.html">議決の呼び方</a>）。</p></section>
+<section>{h2('当初予算の移り変わり', 'Budget')}<p>毎年3月の定例会で決める、1年分の予算（当初予算）の額です。年度の途中で増やしたり減らしたりした分（補正予算）は入っていません。</p>
+<div style="overflow-x:auto"><table class="tbl"><tr><th>会計</th>{bhead}</tr>{brows}</table></div>
+<p class="muted">額をタップすると、その議案の説明ページが開きます。「説明を見る」となっている会計は、説明ページに額を載せられていないものです。</p></section>
+<section>{h2('請願の結果', 'Petitions')}<p>市民から出された請願は{len(pet)}件で、結果は{e(pet_txt)}でした。</p><p><a href="t/請願.html">請願の一覧を見る</a></p></section>
+<section>{h2('数え方', 'How')}<p>件数は、市議会の「議決結果」に載っている議案・報告・請願などを1件ずつ数えています。全会一致かどうかは、「ひらつか議会だより」の会派ごとの賛否の表で、反対した会派や議員が1つもないものを全会一致としています。</p></section>"""
+    return page("数字で見る平塚市議会", body, path="suji.html",
+                desc=f"平塚市議会の{len(sessions)}回の定例会を数字で。議決{tot}件、全会一致の割合{pct}%、当初予算の移り変わり（一般会計・国民健康保険・下水道など）、請願{len(pet)}件の結果。",
+                ld=[crumbs(("数字で見る平塚市議会", "suji.html"))],
+                full_title=f"数字で見る平塚市議会｜議決の件数・全会一致の割合・予算の移り変わり｜{SITE_NAME}")
+
+
+def render_wareta(sessions) -> str:
+    secs = ""; n = 0
+    for s in sessions:
+        vf = load_json(DATA / "votes" / f"{s['key']}.json")
+        if not vf:
+            continue
+        its = [it for it in s["items"] if any("反対" in x for x in vf["votes"].get(it["id"], {}).values())]
+        if its:
+            n += len(its)
+            secs += f'<section><h2>{e(s["name"])}<small>{len(its)}件</small></h2>' + "".join(item_row(s, it) for it in its) + "</section>"
+    body = f"""<h1>賛成と反対に分かれた議案</h1>
+<p class="muted">会派や議員の賛否が分かれた議案・請願を、定例会ごとに新しい順で並べています。全部で{n}件です。どの会派が反対したかは、「ひらつか議会だより」の賛否の表のとおりに、すべての会派を同じ形で載せています。賛成・反対の理由（討論）は、各議案のページで読めます。</p>
+{secs}
+<p><a href="suji.html">数字で見る平塚市議会</a></p>"""
+    return page("賛成と反対に分かれた議案", body, path="wareta.html",
+                desc=f"平塚市議会で、会派や議員の賛否が分かれた議案・請願{n}件の一覧。どの会派が反対したかを、議会だよりの記載のとおりに掲載。",
+                ld=[crumbs(("賛成と反対に分かれた議案", "wareta.html"))],
+                full_title=f"平塚市議会で賛成と反対に分かれた議案の一覧｜{SITE_NAME}")
+
+
 def render_glossary() -> str:
     items = ""
     for t in glossary.TERMS:
@@ -1288,6 +1388,8 @@ def main():
     (OUT / "index.html").write_text(render_index(sessions, last), encoding="utf-8")
     (OUT / "about.html").write_text(render_about(), encoding="utf-8")
     (OUT / "yogo.html").write_text(render_glossary(), encoding="utf-8")
+    (OUT / "suji.html").write_text(render_suji(sessions), encoding="utf-8")
+    (OUT / "wareta.html").write_text(render_wareta(sessions), encoding="utf-8")
     (OUT / "y").mkdir(exist_ok=True)
     for t in glossary.TERMS:
         (OUT / "y" / f"{term_file(t)}.html").write_text(render_term(t, sessions), encoding="utf-8")
