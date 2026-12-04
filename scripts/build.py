@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tags import tags_for  # noqa: E402
+from tags import tags_for, topics_in  # noqa: E402
 import ogp  # noqa: E402
 import glossary
 import furigana  # noqa: E402
@@ -233,6 +233,7 @@ def write_llms(sessions):
 ## 主なページ
 - [トップ]({SITE_URL}/)
 - [これから決まること（次の定例会）]({SITE_URL}/kore.html)
+- [テーマから探す]({SITE_URL}/t/index.html)
 - [地区・地名から探す]({SITE_URL}/area/index.html)
 - [議会に参加する（傍聴・中継・請願）]({SITE_URL}/sanka.html)
 - [議会の言葉の説明（用語集）]({SITE_URL}/yogo.html)
@@ -290,7 +291,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
 <main class="wrap">{furigana.add(body)}{share_html(title if path else SITE_NAME, url) if path != "404.html" else ""}
 <footer><img class="footcat" src="{root}cat-sit-sm.png" alt="">
 <p class="kidwrap"><button type="button" id="kidbtn" aria-pressed="false">小学生モード</button></p>
-<nav class="fnav" aria-label="サイトの案内"><div><b>調べる</b><a href="{root}index.html">最近決まったこと</a><a href="{root}kore.html">これから決まること</a><a href="{root}area/index.html">地区・地名から探す</a><a href="{root}giin.html">議員と会派</a><a href="{root}yogo.html">議会の言葉の説明</a></div>
+<nav class="fnav" aria-label="サイトの案内"><div><b>調べる</b><a href="{root}index.html">最近決まったこと</a><a href="{root}kore.html">これから決まること</a><a href="{root}t/index.html">テーマから探す</a><a href="{root}area/index.html">地区・地名から探す</a><a href="{root}giin.html">議員と会派</a><a href="{root}yogo.html">議会の言葉の説明</a></div>
 <div><b>参加する</b><a href="{root}sanka.html">議会に参加する</a><a href="{report}">間違いを報告する</a></div>
 <div><b>このサイト</b><a href="{root}about.html">このサイトについて</a><a href="{root}riyuu.html">作った理由</a><a href="{root}author.html">作った人</a>{('<a href="' + root + 'access.html">アクセス数</a>') if GC_CODE else ''}<a href="https://github.com/{REPO}">しくみ（GitHub）</a></div></nav>
 <p class="fnote">運営：<a href="{root}author.html">元島しん</a>（平塚市議会議員・しらさぎ・無所属クラブ所属）。会派ごとの賛否は、すべての会派を同じ形で、議会だよりの記載のとおりに載せています。</p>
@@ -599,7 +600,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     if vfile:
         src += f'<li><a href="{e(vfile["source"]["pdf"])}">{e(vfile["source"]["title"])}（審議結果）</a></li>'
     t = tags_for(item_text(it, sm))
-    tags = "".join(f'<span class="tag">{e(f)}</span>' for f in t["fields"]) + "".join(f'<a class="tag" href="../area/{e(a)}.html">地域：{e(a)}</a>' for a in t["areas"])
+    tags = "".join(f'<span class="tag">{e(f)}</span>' for f in t["fields"]) + "".join(f'<a class="tag" href="../area/{e(a)}.html">地域：{e(a)}</a>' for a in t["areas"]) + "".join(f'<a class="tag" href="../t/{e(x)}.html">{e(x)}</a>' for x in topics_in(item_text(it, sm)) if x in TOPIC_OK)
     if sm:
         explain = f"""<div class="toggle"><button type="button" id="b-easy" aria-pressed="true">やさしく</button><button type="button" id="b-detail" aria-pressed="false">詳しく</button></div>
 """
@@ -655,7 +656,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
         hl = headline.removeprefix("市民からのお願い（請願）")
         full = f'{hl}（{s["name"].replace("定例会", "")}・{it["label"]}）'
     if not full and len(headline) > 48:  # 長い見出しは、サイト名を付けずに title にする（検索結果で途中で切れないように）
-        full = headline
+        full = f"{headline}｜平塚市議会"
     body += also_read_html(f"b/{slug}.html")
     return page(headline, body, depth=1, desc=desc, path=f"b/{slug}.html", og=f"og/b/{slug}.png", ld=ld, full_title=full)
 
@@ -779,7 +780,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     fields = [f for f in __import__("tags").FIELDS if any(f in d["f"] for d in idx)]
     areas = sorted({a for d in idx for a in d["a"]})
     chips = "".join(f'<button type="button" class="fbtn" data-f="{e(f)}">{e(f)}</button>' for f in fields)
-    achips = "".join(f'<a class="chip area" href="area/{e(a)}.html">{e(a)}</a>' for a in areas) + '<a class="chip area" href="area/index.html">地区・地名の一覧</a>'
+    achips = "".join(f'<a class="chip area" href="area/{e(a)}.html">{e(a)}</a>' for a in areas) + '<a class="chip area" href="area/index.html">地区・地名の一覧</a><a class="chip area" href="t/index.html">テーマの一覧</a>'
     total = sum(len(x["items"]) for x in sessions)
     explained = sum(1 for x in sessions for i in x["items"] if summary_path(x["key"], i["id"]).exists())
     gf = gikai_facts(sessions); up = gf["up"]
@@ -997,6 +998,69 @@ def render_area_index(areas: dict) -> str:
                 ld=[crumbs(("地区・地名から探す", "area/index.html"))])
 
 
+def lastmods(sessions) -> dict:
+    """議案ページと定例会ページの最終更新日（説明データを最後に変えた日）。gitの履歴から取る。履歴が無ければ空。"""
+    import subprocess
+    try:
+        log = subprocess.run(["git", "-c", "core.quotepath=false", "log", "--format=@%cs", "--name-only", "--", "data/summaries"], cwd=ROOT, capture_output=True, text=True, timeout=120).stdout
+    except Exception:
+        return {}
+    seen, day = {}, ""
+    for line in log.splitlines():
+        if line.startswith("@"):
+            day = line[1:]
+        elif line.strip() and line.strip().strip('"') not in seen:
+            seen[line.strip().strip('"')] = day
+    if len(set(seen.values())) < 2:  # 履歴が1日分しか無い（浅いチェックアウト）ときは、うその日付になるので付けない
+        return {}
+    out = {}
+    for s in sessions:
+        days = []
+        for it in s["items"]:
+            d = seen.get(str(summary_path(s["key"], it["id"]).relative_to(ROOT)))
+            if d:
+                out[f'b/{s["key"]}-{bill_slug(it["id"])}.html'] = d; days.append(d)
+        if days:
+            out[f's/{s["key"]}.html'] = max(days)
+    return out
+
+
+# ---- テーマごとのページ ----
+TOPIC_MIN = 3  # 3件以上あるテーマだけページにする
+TOPIC_OK: set = set()
+
+
+def topic_entries(sessions):
+    out = {}
+    for s in reversed(sessions):
+        for it in s["items"]:
+            for t in topics_in(item_text(it, load_json(summary_path(s["key"], it["id"])))):
+                out.setdefault(t, []).append((s, it))
+    return {t: v for t, v in out.items() if len(v) >= TOPIC_MIN}
+
+
+def render_topic(topic: str, entries: list) -> str:
+    rows = "".join(item_row(s, it) for s, it in entries)
+    first, last = entries[-1][0]["name"], entries[0][0]["name"]
+    body = f"""<h1>{e(topic)}について、平塚市議会で決まったこと</h1>
+<p class="muted">議案や請願の件名・説明に「{e(topic)}」に関係する言葉が出てくるものを、新しい順に集めています（{e(first)}から{e(last)}まで）。言葉が一致したものを機械的に集めているので、関係の薄いものが混ざることがあります。</p>
+<section>{h2(f'{len(entries)}件', 'Decided')}{rows}</section>
+<p><a href="index.html">ほかのテーマを見る</a>　<a href="../area/index.html">地区・地名から探す</a></p>"""
+    return page(f"平塚市の{topic}について市議会で決まったこと", body, depth=1, path=f"t/{topic}.html",
+                desc=f"平塚市議会で決まったことのうち、{topic}に関係する議案・請願{len(entries)}件を、わかりやすい言葉で。会派ごとの賛否と元の資料へのリンクつき。",
+                ld=[crumbs(("テーマから探す", "t/index.html"), (topic, f"t/{topic}.html"))])
+
+
+def render_topic_index(topics: dict) -> str:
+    chips = "".join(f'<a class="chip area" href="{e(t)}.html">{e(t)}（{len(v)}）</a>' for t, v in sorted(topics.items(), key=lambda x: -len(x[1])))
+    body = f"""<h1>テーマから探す</h1>
+<p class="muted">国民健康保険、学校給食、下水道など、テーマごとに平塚市議会で決まったことをまとめています。（ ）の数字は件数です。</p>
+<div class="chips" style="justify-content:flex-start">{chips}</div>
+<p><a href="../area/index.html">地区・地名から探す</a></p>"""
+    return page("テーマから探す", body, depth=1, path="t/index.html", desc="平塚市議会で決まったことを、国民健康保険・学校給食・下水道・補正予算などテーマごとにまとめています。",
+                ld=[crumbs(("テーマから探す", "t/index.html"))])
+
+
 # ---- これから決まること ----
 def load_upcoming(sessions):
     done = {s["key"] for s in sessions}
@@ -1135,6 +1199,8 @@ def main():
     (OUT / "s").mkdir(parents=True)
     (OUT / "b").mkdir()
     sessions = load_sessions()
+    topics = topic_entries(sessions)
+    TOPIC_OK.update(topics)
     lc = (DATA / "last_checked.txt")
     last = lc.read_text().strip() if lc.exists() else ""
     if last:
@@ -1164,14 +1230,20 @@ def main():
         (OUT / "area" / f"{a}.html").write_text(render_area(a, ents, hits), encoding="utf-8")
     (OUT / "area" / "index.html").write_text(render_area_index(areas), encoding="utf-8")
 
+    (OUT / "t").mkdir(exist_ok=True)
+    for t, ents in topics.items():
+        (OUT / "t" / f"{t}.html").write_text(render_topic(t, ents), encoding="utf-8")
+    (OUT / "t" / "index.html").write_text(render_topic_index(topics), encoding="utf-8")
+
     if GC_CODE:
         (OUT / "access.html").write_text(render_access(sessions), encoding="utf-8")
-    for f in list((ROOT / "assets").glob("*.png")) + list((ROOT / "assets").glob("*.jpg")):
+    for f in list((ROOT / "assets").glob("*.png")) + list((ROOT / "assets").glob("*.jpg")) + list((ROOT / "assets").glob("*.txt")):
         shutil.copy(f, OUT / f.name)
     (OUT / "404.html").write_text(page("ページが見つかりません", '<h1>ページが見つかりません</h1><p>このページはなくなったか、URLが違うようです。</p><p><a href="/index.html">トップページへ</a></p>', path="404.html").replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1), encoding="utf-8")
     PAGES.remove("404.html")
     from urllib.parse import quote as _q
-    urls = "".join(f"<url><loc>{SITE_URL}/{_q(u)}</loc></url>" for u in PAGES)
+    lm = lastmods(sessions)
+    urls = "".join(f"<url><loc>{SITE_URL}/{_q(u)}</loc>" + (f"<lastmod>{lm[u]}</lastmod>" if u in lm else "") + "</url>" for u in PAGES)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
     bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot"]
     (OUT / "robots.txt").write_text("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
