@@ -58,7 +58,7 @@ h3{font-size:16px;margin:16px 0 4px}
 section{background:var(--card);border-radius:10px;padding:26px 24px 16px;margin-top:18px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
 p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:1.2em}li{margin-bottom:6px}
 .muted{color:var(--sub);font-size:13px}
-.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}details.older{border-top:1px solid var(--line);padding:12px 0 0}details.older summary{font-weight:500;color:var(--red-d);font-size:14px}
 .badge{flex:none;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--okbg);color:var(--ok);margin-top:3px;white-space:nowrap;letter-spacing:.04em}
 .badge.ng{background:var(--ngbg);color:var(--ng)}.badge.none{background:#efefef;color:var(--sub)}
 .item .no{font-size:12px;color:var(--sub);display:block}.item .t{display:block;font-weight:500}
@@ -110,7 +110,7 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-t
 .glance{display:grid;gap:8px;margin:14px 0}.glance div{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
 .glance span{display:block;font-size:11px;color:var(--sub);letter-spacing:.1em}.glance b{font-size:16px}
 .cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
-@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}.cards.more{grid-template-columns:1fr 1fr;gap:10px}.cards.more .card{padding:14px 12px}.cards.more .card span{font-size:12px;line-height:1.6}
 .card{display:block;background:#fff;border-radius:10px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-top:4px solid transparent;border-image:var(--grad) 1;border-image-slice:1 0 0 0}
 .card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
 .fbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 10px}@media(min-width:640px){.fbtns{grid-template-columns:repeat(3,1fr)}}
@@ -517,8 +517,6 @@ def glance_html(s, it, sm):
     elif len(amts) == 1:
         pc = per_capita(amts[0])
         rows.append(("お金", amts[0] + (f"（市民1人あたり {pc}）" if pc else "")))
-    elif sm.get("unknowns"):
-        rows.append(("まだ分からないこと", sm["unknowns"][0]))
     lis = "".join(f'<li><span>{e(a)}</span>{e(b)}</li>' for a, b in rows)
     return f'<section class="san"><h2 class="sanh">{CAT_SVG.replace("{root}", "../")}約3行まとめ</h2><ol>{lis}</ol></section>'
 
@@ -627,13 +625,13 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 <h1 class="easy" style="margin-top:6px">{e(headline)}</h1><p class="detail h1" style="margin-top:6px">{e(sm_.get('headline_detail') or headline)}</p>
 {glance_html(s, it, sm)}
 {explain}
-<section class="kh">{h2('審議のステータス','Status')}<div class="steps"><div class="step done">提出</div><div class="step done">委員会で審査</div><div class="step done">本会議で{e(it['result'] or '報告')}</div></div></section>
-<div class="kh">{render_votes(s, it)}
-{render_debates(s, it)}</div>
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
 {f'<section class="kh">{h2('数字で見ると','In numbers')}{calc}</section>' if calc else ''}
 {f'<section class="kh">{h2('なぜ必要なの？（市の説明）','Why')}{why}</section>' if why else ''}
 {f'<section>{h2('だれに関係する？','Who is affected')}<ul>{who}</ul></section>' if who else ''}
+<section class="kh">{h2('審議のステータス','Status')}<div class="steps"><div class="step done">提出</div><div class="step done">委員会で審査</div><div class="step done">本会議で{e(it['result'] or '報告')}</div></div></section>
+<div class="kh">{render_votes(s, it)}
+{render_debates(s, it)}</div>
 {f'<section>{h2('議会で出た質問と、市の答え','Q&A in the council')}<p class="muted">委員会や本会議で議員が質問し、市が答えた内容を、会議録からまとめました。</p>{cqa}</section>' if cqa else ''}
 {f'<section class="kh">{h2('よくある質問','FAQ')}{faq}</section>' if faq else ''}
 {f'<section class="kh" style="position:relative"><img class="minicat" src="../cat-sit-sm.png" alt="">{h2('資料からは分からないこと','Not in the documents')}<ul>{unk}</ul></section>' if unk else ''}
@@ -761,10 +759,14 @@ chips.forEach(function(c){c.addEventListener('click',function(){on=(on===c.datas
 
 def render_index(sessions: list[dict], last_checked: str) -> str:
     rows = ""
-    for s in sessions:
+    for k, s in enumerate(sessions):
+        if k == 4 and len(sessions) > 5:
+            rows += f'<details class="older"><summary>それより前の定例会（{len(sessions) - 4}回）</summary>'
         n = sum(1 for i in s["items"] if summary_path(s["key"], i["id"]).exists())
         pct = int(n * 100 / max(1, len(s["items"])))
         rows += f'<div class="item"><div style="flex:1"><a href="s/{e(s["key"])}.html"><b>{e(s["name"])}</b></a><span class="no">全{len(s["items"])}件・説明あり{n}件</span><div class="bar"><i style="width:{pct}%"></i></div></div></div>'
+    if len(sessions) > 5:
+        rows += "</details>"
     cards = ""
     example = None
     if sessions:
@@ -780,7 +782,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
             amt = first_amount(sm)
             if example is None or (amt and not first_amount(example[1])):
                 example = (it, sm)
-            if shown < 6:
+            if shown < 3:
                 cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
                 shown += 1
         more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る →</a></p>'
@@ -795,7 +797,9 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     fields = [f for f in __import__("tags").FIELDS if any(f in d["f"] for d in idx)]
     areas = sorted({a for d in idx for a in d["a"]})
     chips = "".join(f'<button type="button" class="fbtn" data-f="{e(f)}">{e(f)}</button>' for f in fields)
-    achips = "".join(f'<a class="chip area" href="area/{e(a)}.html">{e(a)}</a>' for a in areas) + '<a class="chip area" href="area/index.html">地区・地名の一覧</a><a class="chip area" href="t/index.html">テーマの一覧</a>'
+    cnt = {a: sum(1 for d in idx if a in d["a"]) for a in areas}
+    top_areas = sorted(areas, key=lambda a: -cnt[a])[:8]
+    achips = "".join(f'<a class="chip area" href="area/{e(a)}.html">{e(a)}</a>' for a in top_areas) + '<a class="chip area" href="area/index.html">地区・地名の一覧</a><a class="chip area" href="t/index.html">テーマの一覧</a>'
     total = sum(len(x["items"]) for x in sessions)
     explained = sum(1 for x in sessions for i in x["items"] if summary_path(x["key"], i["id"]).exists())
     un_, ag_ = unanimity(sessions)
@@ -812,7 +816,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     about_sec += f"""<section>{h2('よくある質問', 'FAQ')}""" + "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq) + """<p class="muted">くわしくは<a href="giin.html">議員と会派</a>、<a href="sanka.html">議会に参加する</a>のページと、そこからリンクしている平塚市議会の公式ページで確かめてください。</p></section>"""
     upc = ""
     if up:
-        picks = [x for x in up["items"] if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:3]
+        picks = [x for x in up["items"] if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
         ucards = "".join(f'<a class="card" href="kore.html"><span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
         upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。出される予定の議案は{len(up["items"])}件です。</p><div class="cards">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る →</a></p></section>"""
     body = f"""<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
