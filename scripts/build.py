@@ -699,7 +699,7 @@ def render_session(s: dict) -> str:
     dayori = f'<li><a href="{e(vf["source"]["pdf"])}">{e(vf["source"]["title"])}（審議結果・会派ごとの賛否）</a></li>' if vf else ""
     nsm = sum(1 for i in s["items"] if summary_path(s["key"], i["id"]).exists())
     body = f"""<h1>{e(s['name'])}で決まったこと</h1>
-<p class="muted">全{len(s['items'])}件のうち、わかりやすい説明があるのは{nsm}件です。</p>
+<p class="muted">{f"全{len(s['items'])}件すべてに、わかりやすい説明があります。" if nsm == len(s['items']) else f"全{len(s['items'])}件のうち、わかりやすい説明があるのは{nsm}件です。"}</p>
 {'<label class="onlybox"><input type="checkbox" id="only" checked>説明があるものだけ表示</label>' if 0 < nsm < len(s['items']) else ''}
 {groups}
 <section>{h2('元の資料','Sources')}<ul><li><a href="{e(s['source'])}">平塚市議会 議決結果のページ</a></li>{pdfs}{dayori}</ul></section>"""
@@ -798,6 +798,9 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     achips = "".join(f'<a class="chip area" href="area/{e(a)}.html">{e(a)}</a>' for a in areas) + '<a class="chip area" href="area/index.html">地区・地名の一覧</a><a class="chip area" href="t/index.html">テーマの一覧</a>'
     total = sum(len(x["items"]) for x in sessions)
     explained = sum(1 for x in sessions for i in x["items"] if summary_path(x["key"], i["id"]).exists())
+    un_, ag_ = unanimity(sessions)
+    stat3 = (f'<a class="stat" href="suji.html" style="text-decoration:none"><b class="grad">{un_ / (un_ + ag_) * 100:.0f}<small>%</small></b><span>全会一致</span></a>' if explained == total and un_ + ag_
+             else f'<div class="stat"><b class="grad">{explained}<small>件</small></b><span>説明ページ</span></div>')
     gf = gikai_facts(sessions); up = gf["up"]
     nxt = f'次は<a href="kore.html">{e(up["name"])}</a>（{e(up.get("kaiki",""))}）です。' if up and up.get("kaiki") else ""
     about_sec = f"""<section>{h2('平塚市議会とは', 'About')}
@@ -815,12 +818,12 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     body = f"""<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
 <h1><span class="grad">猫でもわかる</span><br>平塚市議会</h1>
 <p>議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p></div>
-<div class="stats"><div class="stat"><b class="grad">{len(sessions)}<small>回</small></b><span>定例会</span></div><div class="stat"><b class="grad">{total}<small>件</small></b><span>議決・報告</span></div><div class="stat"><b class="grad">{explained}<small>件</small></b><span>説明ページ</span></div></div>
+<div class="stats"><div class="stat"><b class="grad">{len(sessions)}<small>回</small></b><span>定例会</span></div><div class="stat"><b class="grad">{total}<small>件</small></b><span>議決・報告</span></div>{stat3}</div>
 {f'<section>{h2('最近決まったこと','Latest')}<div class="cards">{cards}</div>{more}</section>' if cards else ''}
 {upc}
 <section id="find">{h2('自分に関係あることを探す', 'Find')}<p class="muted">住んでいる地区や、気になる分野をえらんでください。</p><div class="chips" style="justify-content:flex-start">{achips}</div><div class="fbtns">{chips}</div>
 <input id="q" class="search" type="search" placeholder="キーワードで探す（例：保育、補聴器、公民館）" aria-label="キーワードで探す">
-<label class="onlybox"><input type="checkbox" id="onlyq" checked>説明があるものだけ</label></section>
+<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked>説明があるものだけ</label></section>
 <div id="results"></div>
 <section id="gacha" class="gacha">{h2('猫がえらんだ議案', 'Random')}
 <p class="muted">どれから読めばいいか分からない人へ。これまでの議案から、猫が1件えらびます。</p>
@@ -842,6 +845,22 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in gikai_faq(sessions)]}]
     return page(SITE_NAME, body, desc="平塚市議会の議案・予算・条例・請願で何が決まったかを、わかりやすい言葉で説明。会派ごとの賛否、議員の討論、市の資料へのリンクも。令和4年12月からの定例会を掲載。",
                 ld=ld, full_title=f"平塚市議会をわかりやすく｜決まったこと・会派の賛否・日程｜{SITE_NAME}")
+
+
+def unanimity(sessions) -> tuple:
+    """会派ごとの賛否が分かる議案のうち、全会一致の件数と、反対があった件数。"""
+    un = ag = 0
+    for s in sessions:
+        vf = load_json(DATA / "votes" / f"{s['key']}.json")
+        if not vf:
+            continue
+        for it in s["items"]:
+            if it["id"] in vf["votes"]:
+                if any("反対" in x for x in vf["votes"][it["id"]].values()):
+                    ag += 1
+                else:
+                    un += 1
+    return un, ag
 
 
 def gikai_facts(sessions=None) -> dict:
