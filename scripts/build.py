@@ -239,6 +239,8 @@ def write_llms(sessions):
 - [議会の言葉の説明（用語集）]({SITE_URL}/yogo.html)
 - [賛成と反対に分かれた議案の一覧]({SITE_URL}/wareta.html)
 - [数字で見る平塚市議会（件数・全会一致の割合・当初予算の移り変わり）]({SITE_URL}/suji.html)
+- [平塚市議会のしくみ（定例会の流れ・委員会・議案の決まり方）]({SITE_URL}/shikumi.html)
+- [年度ごとのまとめ（その年度の予算・新しい条例・請願）]({SITE_URL}/nendo/index.html)
 - [このサイトについて]({SITE_URL}/about.html)\n- [作った人（元島しん、平塚市議会議員）]({SITE_URL}/author.html)
 - [全議案の説明（テキスト）]({SITE_URL}/llms-full.txt)
 
@@ -304,7 +306,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
 <main class="wrap">{furigana.add(body)}{share_html(title if path else SITE_NAME, url) if path != "404.html" else ""}
 <footer><img class="footcat" src="{root}cat-sit-sm.png" alt="">
 <p class="kidwrap"><button type="button" id="kidbtn" aria-pressed="false">小学生モード</button></p>
-<nav class="fnav" aria-label="サイトの案内"><div><b>調べる</b><a href="{root}index.html">最近決まったこと</a><a href="{root}kore.html">これから決まること</a><a href="{root}t/index.html">テーマから探す</a><a href="{root}area/index.html">地区・地名から探す</a><a href="{root}giin.html">議員と会派</a><a href="{root}suji.html">数字で見る</a><a href="{root}yogo.html">議会の言葉の説明</a></div>
+<nav class="fnav" aria-label="サイトの案内"><div><b>調べる</b><a href="{root}index.html">最近決まったこと</a><a href="{root}kore.html">これから決まること</a><a href="{root}t/index.html">テーマから探す</a><a href="{root}area/index.html">地区・地名から探す</a><a href="{root}giin.html">議員と会派</a><a href="{root}suji.html">数字で見る</a><a href="{root}nendo/index.html">年度ごとのまとめ</a><a href="{root}shikumi.html">議会のしくみ</a><a href="{root}yogo.html">議会の言葉の説明</a></div>
 <div><b>参加する</b><a href="{root}sanka.html">議会に参加する</a><a href="{report}">間違いを報告する</a></div>
 <div><b>このサイト</b><a href="{root}about.html">このサイトについて</a><a href="{root}riyuu.html">作った理由</a><a href="{root}author.html">作った人</a>{('<a href="' + root + 'access.html">アクセス数</a>') if GC_CODE else ''}<a href="https://github.com/{REPO}">しくみ（GitHub）</a></div></nav>
 <p class="fnote">運営：<a href="{root}author.html">元島しん</a>（平塚市議会議員・しらさぎ・無所属クラブ所属）。会派ごとの賛否は、すべての会派を同じ形で、議会だよりの記載のとおりに載せています。</p>
@@ -828,7 +830,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 {about_sec}
 {ex}
 <section id="sessions">{h2('定例会ごとの一覧','Sessions')}{rows or '<p>まだデータがありません。</p>'}</section>
-<section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
+<section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="shikumi.html"><b>議会のしくみ</b><span>定例会の流れ、委員会、議案の決まり方</span></a><a class="card" href="nendo/index.html"><b>年度ごとのまとめ</b><span>その年度の予算・新しい条例・請願</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
 </div>
 <p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}{GACHA_JS}"""
     (OUT / "search.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1325,6 +1327,7 @@ def render_suji(sessions) -> str:
 <div style="overflow-x:auto"><table class="tbl"><tr><th>会計</th>{bhead}</tr>{brows}</table></div>
 <p class="muted">額をタップすると、その議案の説明ページが開きます。「説明を見る」となっている会計は、説明ページに額を載せられていないものです。</p></section>
 <section>{h2('請願の結果', 'Petitions')}<p>市民から出された請願は{len(pet)}件で、結果は{e(pet_txt)}でした。</p><p><a href="t/請願.html">請願の一覧を見る</a></p></section>
+<section>{h2('年度ごとに見る', 'By year')}<p><a href="nendo/index.html">年度ごとのまとめ</a>　<a href="shikumi.html">議会のしくみ</a></p></section>
 <section>{h2('数え方', 'How')}<p>件数は、市議会の「議決結果」に載っている議案・報告・請願などを1件ずつ数えています。全会一致かどうかは、「ひらつか議会だより」の会派ごとの賛否の表で、反対した会派や議員が1つもないものを全会一致としています。</p></section>"""
     return page("数字で見る平塚市議会", body, path="suji.html",
                 desc=f"平塚市議会の{len(sessions)}回の定例会を数字で。議決{tot}件、全会一致の割合{pct}%、当初予算の移り変わり（一般会計・国民健康保険・下水道など）、請願{len(pet)}件の結果。",
@@ -1350,6 +1353,159 @@ def render_wareta(sessions) -> str:
                 desc=f"平塚市議会で、会派や議員の賛否が分かれた議案・請願{n}件の一覧。どの会派が反対したかを、議会だよりの記載のとおりに掲載。",
                 ld=[crumbs(("賛成と反対に分かれた議案", "wareta.html"))],
                 full_title=f"平塚市議会で賛成と反対に分かれた議案の一覧｜{SITE_NAME}")
+
+
+# ---- 年度ごとのまとめ ----
+def fy_of(s) -> int:
+    """定例会が入る年度（4月から翌年3月）を、令和の年で返す。"""
+    return (s["year"] if s["month"] >= 4 else s["year"] - 1) - 2018
+
+
+def fy_groups(sessions) -> dict:
+    out = {}
+    for s in sessions:
+        out.setdefault(fy_of(s), []).append(s)
+    return out
+
+
+def render_nendo(fy: int, ss: list, all_fy: list) -> str:
+    name = f"令和{fy}年度"
+    ss = sorted(ss, key=lambda x: x["key"])
+    pairs = [(s, it) for s in ss for it in s["items"]]
+    total = len(pairs)
+    un = ag = 0
+    split = []
+    for s in ss:
+        vf = load_json(DATA / "votes" / f"{s['key']}.json")
+        if not vf:
+            continue
+        for it in s["items"]:
+            if it["id"] in vf["votes"]:
+                if any("反対" in x for x in vf["votes"][it["id"]].values()):
+                    ag += 1; split.append((s, it))
+                else:
+                    un += 1
+
+    def sec(title, en, rows, lead=""):
+        if not rows:
+            return ""
+        return f'<section>{h2(f"{title}（{len(rows)}件）", en)}{lead}' + "".join(item_row(s, it) for s, it in rows) + "</section>"
+
+    tosho = [(s, it) for s, it in pairs if re.match(r"^令和\s*\d+\s*年度平塚市.+予算$", it["title"]) and "補正" not in it["title"]]
+    hosei = [(s, it) for s, it in pairs if "一般会計補正予算" in it["title"]]
+    newj = [(s, it) for s, it in pairs if it["kind"] == "議案" and it["title"].endswith("条例") and "改正" not in it["title"] and "廃止" not in it["title"]]
+    haishi = [(s, it) for s, it in pairs if it["kind"] == "議案" and "廃止する条例" in it["title"]]
+    kessan = [(s, it) for s, it in pairs if it["kind"] == "認"]
+    seigan = [(s, it) for s, it in pairs if it["kind"] in ("請願", "陳情")]
+    kaigian = [(s, it) for s, it in pairs if it["kind"] == "会議案"]
+    srows = "".join(f'<tr><td><a href="../s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{len(s["items"])}</td></tr>' for s in ss)
+    months = {s["month"] for s in ss}
+    part = ""
+    if months != {6, 9, 12, 3}:
+        miss = "、".join(f"{m}月" for m in (6, 9, 12, 3) if m not in months)
+        part = f'<p class="muted">この年度は、{miss}の定例会がこのサイトに載っていません。数字は、載っている定例会だけのものです。</p>'
+    vt = f'<div><b>{un}件</b>全会一致</div><div><b>{ag}件</b>反対があったもの</div>' if un + ag else ""
+    nav = "".join((f'<b class="chip area">令和{y}年度</b>' if y == fy else f'<a class="chip area" href="令和{y}年度.html">令和{y}年度</a>') for y in all_fy)
+    body = f"""<h1>{name}に平塚市議会で決まったこと</h1>
+<p class="muted">{name}（{fy + 2018}年4月から{fy + 2019}年3月）に開かれた定例会の議案・請願などを、種類ごとに並べました。並べ方は機械的で、件名と市議会の「議決結果」の区分だけで分けています。</p>
+{part}
+<div class="role"><div><b>{total}件</b>議案・報告・請願など</div>{vt}</div>
+<section>{h2('定例会', 'Sessions')}<table class="tbl"><tr><th>定例会</th><th>件数</th></tr>{srows}</table></section>
+{sec('次の年度の当初予算', 'Budget', tosho, '<p>3月の定例会で、次の4月から1年分の予算を決めます。</p>')}
+{sec('一般会計の補正予算', 'Revised budget', hosei, '<p>年度の途中で、予算を増やしたり減らしたりしたものです。</p>')}
+{sec('決算の認定', 'Accounts', kessan, '<p>前の年度のお金の使い方を確かめたものです。</p>')}
+{sec('新しくできた条例', 'New ordinances', newj, '<p>件名が「…条例」で、改正や廃止ではないものです。</p>')}
+{sec('なくした条例', 'Repealed', haishi)}
+{sec('請願・陳情', 'Petitions', seigan)}
+{sec('議員が出した議案・意見書', 'Council proposals', kaigian)}
+{sec('賛成と反対に分かれたもの', 'Split votes', split, '<p>会派ごとの賛否は「ひらつか議会だより」の表のとおりです。</p>')}
+<section>{h2('ほかの年度', 'Other years')}<div class="chips" style="justify-content:flex-start">{nav}</div>
+<p><a href="../suji.html">数字で見る平塚市議会</a>　<a href="../shikumi.html">議会のしくみ</a></p></section>"""
+    return page(f"{name}に平塚市議会で決まったこと", body, depth=1, path=f"nendo/{name}.html",
+                desc=f"平塚市議会で{name}に決まったこと{total}件を、当初予算・補正予算・決算・新しい条例・請願などの種類ごとに。会派ごとの賛否つき。",
+                ld=[crumbs(("年度ごとのまとめ", "nendo/index.html"), (name, f"nendo/{name}.html"))])
+
+
+def render_nendo_index(groups: dict) -> str:
+    rows = "".join(f'<tr><td><a href="令和{y}年度.html">令和{y}年度</a><br><small class="muted">{y + 2018}年4月から{y + 2019}年3月</small></td><td class="num">{len(groups[y])}</td><td class="num">{sum(len(s["items"]) for s in groups[y])}</td></tr>' for y in sorted(groups, reverse=True))
+    body = f"""<h1>年度ごとのまとめ</h1>
+<p class="muted">市役所の1年は4月に始まり、次の年の3月に終わります（年度）。年度ごとに、平塚市議会で決まったことをまとめています。</p>
+<table class="tbl"><tr><th>年度</th><th>定例会</th><th>件数</th></tr>{rows}</table>
+<p><a href="../suji.html">数字で見る平塚市議会</a></p>"""
+    return page("年度ごとのまとめ", body, depth=1, path="nendo/index.html", desc="平塚市議会で決まったことを、令和4年度からの年度ごとにまとめています。当初予算・補正予算・決算・新しい条例・請願の一覧。",
+                ld=[crumbs(("年度ごとのまとめ", "nendo/index.html"))], full_title=f"平塚市議会で決まったこと 年度ごとのまとめ｜{SITE_NAME}")
+
+
+# ---- 議会のしくみ ----
+SHIKUMI_SRC = "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02242.html"
+IINKAI = [("総務経済常任委員会", "市長室、企画政策部、総務部、産業振興部、公営事業部、会計課、選挙管理委員会、監査委員、農業委員会のこと。ほかの委員会の担当にならないことも、ここで扱います。"),
+          ("環境厚生常任委員会", "福祉部、健康・こども部、福祉事務所、環境部、市民病院のこと。"),
+          ("教育民生常任委員会", "市民部、教育委員会のこと。"),
+          ("都市建設常任委員会", "まちづくり政策部、都市整備部、土木部、消防本部のこと。"),
+          ("予算決算常任委員会", "予算と決算のこと。")]
+
+
+def render_shikumi(sessions) -> str:
+    gf = gikai_facts(sessions); m = gf["m"]
+    names = [x for g in m["groups"] for x in g["members"]]
+    irows = ""
+    for nm, tan in IINKAI:
+        n = sum(1 for x in names if nm in x.get("roles", ""))
+        cnt = "議長をのぞく全員" if nm == "予算決算常任委員会" else (f"{n}人" if n else "—")
+        irows += f"<tr><td><b>{e(nm)}</b></td><td>{e(tan)}</td><td class=\"num\">{cnt}</td></tr>"
+    def months_of(pred):
+        ms = sorted({s["month"] for s in sessions for it in s["items"] if pred(it)}, key=lambda x: (x - 4) % 12)
+        return "・".join(f"{x}月" for x in ms)
+    m_tosho = months_of(lambda it: re.match(r"^令和\s*\d+\s*年度平塚市一般会計予算$", it["title"]))
+    m_kessan = months_of(lambda it: it["kind"] == "認")
+    up = gf["up"]
+    nxt = f'<p>次は<a href="kore.html">{e(up["name"])}</a>です。</p>' if up else ""
+    faq = [("平塚市議会の定例会は年に何回ありますか？", "年4回です。3月・6月・9月・12月に開かれます。必要なときには、臨時会も開かれます。"),
+           ("平塚市議会にはどんな委員会がありますか？", "常任委員会が5つあります。総務経済、環境厚生、教育民生、都市建設、予算決算の各常任委員会です。このほかに議会運営委員会があり、必要なときは特別委員会を作ります。"),
+           ("議案はどうやって決まりますか？", "本会議の初日に市長が議案を出して理由を説明し、2日目から5日目に議員が質問します。そのあと担当の常任委員会でくわしく調べ、本会議の最終日に、委員長の報告と討論のあと採決します。"),
+           ("議案は何人の賛成で決まりますか？", "特別な場合をのぞき、出席した議員の過半数で決まります。会議を開くには、議員の定数の半分以上の出席が必要です。")]
+    body = f"""<h1>平塚市議会のしくみ</h1>
+<p class="muted">平塚市議会のページ「<a href="{SHIKUMI_SRC}">市議会のしくみ</a>」に書かれていることを、やさしい言葉でまとめました。委員会の人数は、市の「<a href="{e(m.get('source', ''))}">会派・委員会の構成一覧</a>」（{e(m.get('updated', ''))}時点）から数えています。</p>
+<section>{h2('議会と市長', 'Council and mayor')}
+<p>市議会は、市民に選ばれた議員が、市の進め方を話し合って決めるところです。条例（市のルール）や予算を<b>決める</b>のが議会、決まったことを<b>実行する</b>のが市長です。議会と市長は、どちらが上ということはなく、対等です。</p>
+<p>平塚市議会の議員は、いま{gf['total']}人です。<a href="giin.html">議員と会派</a></p></section>
+<section>{h2('定例会と臨時会', 'Sessions')}
+<p>決まった時期に開く会議を<a href="y/定例会.html">定例会</a>といいます。平塚市議会では<b>3月・6月・9月・12月の年4回</b>です。このほか、必要なときに臨時会を開きます。</p>
+<p>このサイトに載せている定例会では、1年分の予算（<a href="y/当初予算.html">当初予算</a>）は{m_tosho}の定例会で、前の年度の<a href="y/決算.html">決算</a>は{m_kessan}の定例会で扱われています。</p>{nxt}</section>
+<section>{h2('本会議と委員会', 'Plenary and committees')}
+<p><a href="y/本会議.html">本会議</a>は、議員全員が集まる会議です。議会としての最後の答えは、ここで決めます。</p>
+<p>議案は数が多く内容も細かいので、分野ごとの<b>常任委員会</b>に分かれて、くわしく調べます。平塚市議会の常任委員会は5つです。</p>
+<div style="overflow-x:auto"><table class="tbl"><tr><th>委員会</th><th>担当</th><th>人数</th></tr>{irows}</table></div>
+<ul><li><b>議会運営委員会</b>：議会の進め方を話し合う委員会です。</li>
+<li><b>特別委員会</b>：必要なときに、議会の議決で作る委員会です。</li></ul></section>
+<section>{h2('定例会の流れ', 'Flow')}
+<ol><li><b>本会議の初日</b>：市長が議案を出し、なぜ必要かを説明します。</li>
+<li><b>本会議の2日目から5日目</b>：議員が質問します。議案についての質問と、市の仕事全体についての質問（一般質問）を合わせて「総括質問」と呼びます。そのあと、議案を担当の常任委員会にまかせます（<a href="y/付託.html">付託</a>）。</li>
+<li><b>委員会</b>：それぞれの委員会が、議案をくわしく調べます。</li>
+<li><b>本会議の最終日</b>：委員長が、委員会で調べた経過と結果を報告します。賛成・反対の意見を述べる<a href="y/討論.html">討論</a>のあと、採決して決めます。</li></ol>
+<p>議員が出した議案は、本会議で質問・討論・採決をします。<a href="y/請願.html">請願</a>は、委員会で調べてから、最終日に討論・採決をします。</p>
+<p class="muted">市のページには、流れの図もあります（<a href="https://www.city.hiratsuka.kanagawa.jp/common/100058193.png">定例会の流れの図</a>）。</p></section>
+<section>{h2('会議のルール', 'Rules')}
+<ul><li><b>定足数</b>：議員の定数の半分以上が出席しないと、会議を開けません。</li>
+<li><b>過半数で決める</b>：特別な場合をのぞき、出席した議員の過半数で決めます。</li>
+<li><b>一事不再議</b>：一度決めたことと同じ内容は、その会期のあいだ、もう一度話し合いません。</li>
+<li><b>会議は公開</b>：秘密会をのぞき、公開します。傍聴ができ、会議録も公開されます。<a href="sanka.html">傍聴・中継の見方</a></li></ul></section>
+<section>{h2('議会ができること', 'Powers')}
+<ul><li><b>議決権</b>：条例を作る・変える・なくす、予算を決める、決算を認める、税や手数料の集め方を決める、一定の金額以上の契約や財産の売り買いを認める、など。</li>
+<li><b>選挙権</b>：議長、副議長、選挙管理委員会の委員などを選びます。</li>
+<li><b>同意権</b>：市長が副市長、監査委員、教育委員会の委員などを選ぶときに、同意するかどうかを決めます。</li>
+<li><b>検査および監査請求権</b>：市の仕事を調べたり、監査委員に監査を求めたりできます。</li>
+<li><b>調査権</b>：市の仕事について調査できます。</li>
+<li><b>意見書提出権</b>：国や県などに<a href="y/意見書.html">意見書</a>を出せます。</li>
+<li><b>請願受理権</b>：市民からの請願を受け取ります。<a href="sanka.html">請願・陳情の出し方</a></li></ul>
+<p>実際にどんな議決があったかは、<a href="suji.html">数字で見る平塚市議会</a>と<a href="nendo/index.html">年度ごとのまとめ</a>で見られます。結果の呼び方は<a href="y/議決の呼び方.html">議決の呼び方</a>にまとめています。</p></section>
+<section>{h2('よくある質問', 'FAQ')}{''.join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)}</section>
+<p class="muted">元のページ：<a href="{SHIKUMI_SRC}">平塚市議会「市議会のしくみ」</a></p>"""
+    ld = [crumbs(("議会のしくみ", "shikumi.html")),
+          {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
+    return page("平塚市議会のしくみ", body, path="shikumi.html",
+                desc="平塚市議会のしくみをやさしい言葉で。年4回の定例会、本会議と5つの常任委員会、議案が決まるまでの流れ、会議のルール、議会ができること。",
+                ld=ld, full_title=f"平塚市議会のしくみ｜定例会の流れ・委員会・議案の決まり方｜{SITE_NAME}")
 
 
 def render_glossary() -> str:
@@ -1390,6 +1546,12 @@ def main():
     (OUT / "yogo.html").write_text(render_glossary(), encoding="utf-8")
     (OUT / "suji.html").write_text(render_suji(sessions), encoding="utf-8")
     (OUT / "wareta.html").write_text(render_wareta(sessions), encoding="utf-8")
+    (OUT / "shikumi.html").write_text(render_shikumi(sessions), encoding="utf-8")
+    (OUT / "nendo").mkdir(exist_ok=True)
+    fg = fy_groups(sessions)
+    for y, ss in fg.items():
+        (OUT / "nendo" / f"令和{y}年度.html").write_text(render_nendo(y, ss, sorted(fg, reverse=True)), encoding="utf-8")
+    (OUT / "nendo" / "index.html").write_text(render_nendo_index(fg), encoding="utf-8")
     (OUT / "y").mkdir(exist_ok=True)
     for t in glossary.TERMS:
         (OUT / "y" / f"{term_file(t)}.html").write_text(render_term(t, sessions), encoding="utf-8")
