@@ -589,8 +589,7 @@ def also_read_html(u: str) -> str:
                 picked.append(d); why[d["u"]] = "同じ定例会"
     if not picked:
         return ""
-    used_ar = set()
-    cards = "".join(f'<a class="card" href="../{e(d["u"])}">{photo_fields(d.get("f", []), "../", used_ar)}<span class="no">{e(why[d["u"]])}</span><span class="h">{e(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
+    cards = "".join(f'<a class="card" href="../{e(d["u"])}"><span class="no">{e(why[d["u"]])}</span><span class="h">{e(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
     return f'<section>{h2("あわせて読みたい", "Related")}<div class="cards">{cards}</div><p style="margin-top:12px"><a href="../index.html">ほかに決まったことを見る →</a></p></section>'
 
 
