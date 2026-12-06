@@ -112,7 +112,7 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-t
 .cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
 @media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}.cards.more{grid-template-columns:1fr 1fr;gap:10px}.cards.more .card{padding:14px 12px}.cards.more .card span{font-size:12px;line-height:1.6}
 .card{display:block;background:#fff;border-radius:10px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-top:4px solid transparent;border-image:var(--grad) 1;border-image-slice:1 0 0 0}
-.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
+.card .cph{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:12/5;object-fit:cover;margin:-16px -16px 14px;border-radius:0}.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
 .fbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 10px}@media(min-width:640px){.fbtns{grid-template-columns:repeat(3,1fr)}}
 .fbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;color:var(--ink)}
 .fbtn::before{content:"";display:inline-block;width:12px;height:4px;margin-right:8px;vertical-align:middle;background:var(--grad);transform:skewX(-30deg)}.fbtn.on::before{background:#fff}.fbtn.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -589,7 +589,8 @@ def also_read_html(u: str) -> str:
                 picked.append(d); why[d["u"]] = "同じ定例会"
     if not picked:
         return ""
-    cards = "".join(f'<a class="card" href="../{e(d["u"])}"><span class="no">{e(why[d["u"]])}</span><span class="h">{e(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
+    used_ar = set()
+    cards = "".join(f'<a class="card" href="../{e(d["u"])}">{photo_fields(d.get("f", []), "../", used_ar)}<span class="no">{e(why[d["u"]])}</span><span class="h">{e(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
     return f'<section>{h2("あわせて読みたい", "Related")}<div class="cards">{cards}</div><p style="margin-top:12px"><a href="../index.html">ほかに決まったことを見る →</a></p></section>'
 
 
@@ -768,6 +769,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     if len(sessions) > 5:
         rows += "</details>"
     cards = ""
+    used_ph = set()
     example = None
     if sessions:
         s = sessions[0]
@@ -783,7 +785,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
             if example is None or (amt and not first_amount(example[1])):
                 example = (it, sm)
             if shown < 3:
-                cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
+                cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
                 shown += 1
         more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る →</a></p>'
     ex = ""
@@ -817,7 +819,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     upc = ""
     if up:
         picks = [x for x in up["items"] if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
-        ucards = "".join(f'<a class="card" href="kore.html"><span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
+        ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_ph)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
         upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。出される予定の議案は{len(up["items"])}件です。</p><div class="cards">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る →</a></p></section>"""
     body = f"""<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
 <h1><span class="grad">猫でもわかる</span><br>平塚市議会</h1>
@@ -849,6 +851,24 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in gikai_faq(sessions)]}]
     return page(SITE_NAME, body, desc="平塚市議会の議案・予算・条例・請願で何が決まったかを、わかりやすい言葉で説明。会派ごとの賛否、議員の討論、市の資料へのリンクも。令和4年12月からの定例会を掲載。",
                 ld=ld, full_title=f"平塚市議会をわかりやすく｜決まったこと・会派の賛否・日程｜{SITE_NAME}")
+
+
+PHOTOS = {x["field"]: x["file"] for x in (load_json(DATA / "photos.json") or [])}
+
+
+def photo_html(text: str, root: str = "", used=None) -> str:
+    """カードの上に置く写真。件名や説明の言葉から分野を決め、その分野の写真を出す（data/photos.json）。"""
+    return photo_fields(tags_for(text)["fields"], root, used)
+
+
+def photo_fields(fields, root: str = "", used=None) -> str:
+    """used を渡すと、同じ並びの中で同じ写真をくり返さない（合う写真がもうなければ、写真なし）。"""
+    for f in fields:
+        if f in PHOTOS and (used is None or f not in used):
+            if used is not None:
+                used.add(f)
+            return f'<img class="cph" src="{root}{PHOTOS[f]}" alt="" width="1200" height="500" loading="lazy" decoding="async">'
+    return ""
 
 
 def unanimity(sessions) -> tuple:

@@ -1,0 +1,72 @@
+[
+ {
+  "field": "子育て・教育",
+  "file": "ph-kyoiku.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/3GlPOH56ZdY",
+  "author": "Thuy Duong Nguyen"
+ },
+ {
+  "field": "福祉・医療",
+  "file": "ph-iryo.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/g3PsF4_y7ZY",
+  "author": "Etactics Inc"
+ },
+ {
+  "field": "防災・消防",
+  "file": "ph-shobo.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/FgHpQZzzxU8",
+  "author": "Kaden Thompson"
+ },
+ {
+  "field": "まちづくり・道路",
+  "file": "ph-doro.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/eZsT7oQhG4I",
+  "author": ""
+ },
+ {
+  "field": "環境・ごみ",
+  "file": "ph-kankyo.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/aK859Jaekls",
+  "author": "Killari Hotaru"
+ },
+ {
+  "field": "産業・農業",
+  "file": "ph-nogyo.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/C7HGPzPFPhE",
+  "author": "Dennis Peterson"
+ },
+ {
+  "field": "施設・工事",
+  "file": "ph-koji.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/9OB46apMbC4",
+  "author": "Ümit Yıldırım"
+ },
+ {
+  "field": "予算・決算",
+  "file": "ph-yosan.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/0rf8fQjnmAI",
+  "author": "Franck V."
+ },
+ {
+  "field": "人事・表彰",
+  "file": "ph-jinji.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/_XeQ8XEWb4Q",
+  "author": "Radission US"
+ },
+ {
+  "field": "議会・行政のしくみ",
+  "file": "ph-gikai.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/zBZZfr8_0ME",
+  "author": "Daniel Emale"
+ }
+]
