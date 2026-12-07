@@ -1386,7 +1386,7 @@ def render_wareta(sessions) -> str:
         its = [it for it in s["items"] if any("反対" in x for x in vf["votes"].get(it["id"], {}).values())]
         if its:
             n += len(its)
-            secs += f'<section><h2>{e(s["name"])}<small>{len(its)}件</small></h2>' + "".join(item_row(s, it) for it in its) + "</section>"
+            secs += f'<section><h2>{e(s["name"])}<small>{len(its)}件</small></h2>' + "".join(item_row(s, it, "") for it in its) + "</section>"
     body = f"""<h1>賛成と反対に分かれた議案</h1>
 <p class="muted">会派や議員の賛否が分かれた議案・請願を、定例会ごとに新しい順で並べています。全部で{n}件です。どの会派が反対したかは、「ひらつか議会だより」の賛否の表のとおりに、すべての会派を同じ形で載せています。賛成・反対の理由（討論）は、各議案のページで読めます。</p>
 {secs}
