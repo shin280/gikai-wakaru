@@ -163,8 +163,7 @@ def crumbs(*items) -> dict:
         {"@type": "ListItem", "position": i, "name": n, "item": f"{SITE_URL}/{u}"} for i, (n, u) in enumerate([("ホーム", "")] + list(items), 1)]}
 
 
-GC_TAG = ("<script>(function(){if(navigator.webdriver||/bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|inspect|scrap|fetch|monitor|python|curl|wget|http-client/i.test(navigator.userAgent))return;"
-          "var go=function(){var p=location.pathname;if(p==='/index.html')p='/';"
+GC_TAG = ("<script>(function(){if(navigator.webdriver)return;var p=location.pathname;if(p==='/index.html')p='/';"
           f"var H={{apikey:'{SB_KEY}','Content-Type':'application/json'}};"
           "try{if(!sessionStorage.getItem('rf')){sessionStorage.setItem('rf','1');var r=document.referrer,h='';try{h=new URL(r).hostname.toLowerCase()}catch(e){}"
           "if(h!==location.hostname){var s='direct';if(h){s='other';var R=[[/(^|\\.)google\\./,'google'],[/(^|\\.)yahoo\\./,'yahoo'],[/(^|\\.)bing\\.com$/,'bing'],[/duckduckgo\\.com$/,'duckduckgo'],"
@@ -175,11 +174,7 @@ GC_TAG = ("<script>(function(){if(navigator.webdriver||/bot|crawl|spider|slurp|p
           "if(h==='gemini.google.com')s='gemini';else for(var i=0;i<R.length;i++){if(R[i][0].test(h)){s=R[i][1];break}}}"
           f"fetch('{SB_URL}/rest/v1/rpc/ref',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{s:s}})}}).catch(function(){{}})}}}}}}catch(e){{}}"
           "try{var k='hv'+new Date().toISOString().slice(0,10)+p;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}"
-          f"fetch('{SB_URL}/rest/v1/rpc/hit',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{p:p}})}}).catch(function(){{}})}};"
-          # 開いて4秒たち、画面に見えているときだけ数える（ページを取りに来るだけのロボットを外す）
-          "var t=function(){if(document.visibilityState==='visible')setTimeout(function(){if(document.visibilityState==='visible')go()},4000)};"
-          "t();document.addEventListener('visibilitychange',function(){if(!window.__gc){t()}});"
-          "var g0=go;go=function(){if(window.__gc)return;window.__gc=1;g0()};"
+          f"fetch('{SB_URL}/rest/v1/rpc/hit',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{p:p}})}}).catch(function(){{}})"
           "})();</script>")
 
 
@@ -195,8 +190,7 @@ def render_access(sessions) -> str:
 <section>{h2('どこから来たか（30日間）', 'Where visitors come from')}<table class="tbl" id="c-ref30"><tr><th>来た場所</th><th>回数</th></tr></table>
 <p class="muted" id="c-refnote"></p>
 <details><summary>数え始めてからの合計</summary><table class="tbl" id="c-refall"><tr><th>来た場所</th><th>回数</th></tr></table></details></section>
-<section>{h2('数え方', 'How')}<p>ページを開いたときに「どのページが、いつ開かれたか」だけを記録しています。「どこから来たか」は、サイトに入ってきたときに1回だけ、Google検索・X・LINEなどの大まかな種類だけを記録します。見ていたページのURLや検索した言葉は記録していません。IPアドレス、名前、メールアドレスなど、人を見分けられる情報は記録していません。Cookieも使っていません。</p>
-<p>2026年12月11日からは、検索エンジンなどのロボットを数えないようにしました（ページを開いて4秒たち、画面に見えているときだけ数えます）。それより前の数字には、ロボットがページを見て回った分が入っています。とくに12月3日と12月6日から8日は、その分で多くなっています。</p></section>
+<section>{h2('数え方', 'How')}<p>ページを開いたときに「どのページが、いつ開かれたか」だけを記録しています。「どこから来たか」は、サイトに入ってきたときに1回だけ、Google検索・X・LINEなどの大まかな種類だけを記録します。見ていたページのURLや検索した言葉は記録していません。IPアドレス、名前、メールアドレスなど、人を見分けられる情報は記録していません。Cookieも使っていません。</p></section>
 <script>
 (function(){{var T={titles};
 function n(x){{return Number(x).toLocaleString('ja-JP')}}
