@@ -18,6 +18,9 @@ BASE = "https://www.city.hiratsuka.kanagawa.jp"
 UA = {"User-Agent": "gikai-wakaru (+https://github.com/shin280/gikai-wakaru)"}
 
 
+COUNTS = {}  # 記者発表の「○件の報告、○件の議案の計○件」
+
+
 def get(url):
     r = requests.get(url, headers=UA, timeout=30)
     r.raise_for_status()
@@ -82,6 +85,10 @@ def parse(doc):
             items.append({"title": li.get_text(strip=True), "overview": "追加で提出される予定の案件です。"})
     body = section.get_text(" ", strip=True)
     kaiki = re.search(r"会期は(?:令和\d+年)?(.{4,30}?)(?:です|となります)", body)
+    c = re.search(r"(\d+)件の報告、\s*(\d+)件の議案の計\s*(\d+)件", body)
+    COUNTS.clear()
+    if c:
+        COUNTS.update({"hokoku": int(c.group(1)), "gian": int(c.group(2)), "total": int(c.group(3))})
     return key, m, items, (kaiki.group(1) if kaiki else "")
 
 
@@ -97,6 +104,9 @@ def save(key, m, items, kaiki, url):
             it["easy"] = easy[(it["title"], it["overview"])]
     data = {**old, "key": key, "name": f"令和{m.group(1)}年{m.group(2)}月定例会", "press": url,
             "kaiki": kaiki or old.get("kaiki", ""), "items": items}
+    if COUNTS:
+        data["counts"] = dict(COUNTS)
+    # tables・extra_items（会計ごとの金額や、あとから追加された案件）は手で足したものなので、old からそのまま引き継がれる
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{key}: {len(items)}件を保存")
 

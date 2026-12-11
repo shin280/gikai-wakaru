@@ -817,9 +817,9 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     about_sec += f"""<section>{h2('よくある質問', 'FAQ')}""" + "".join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq) + """<p class="muted">くわしくは<a href="giin.html">議員と会派</a>、<a href="sanka.html">議会に参加する</a>のページと、そこからリンクしている平塚市議会の公式ページで確かめてください。</p></section>"""
     upc = ""
     if up:
-        picks = [x for x in up["items"] if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
+        picks = [x for x in upcoming_items(up) if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
         ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_ph)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
-        upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。出される予定の議案は{len(up["items"])}件です。</p><div class="cards">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る →</a></p></section>"""
+        upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。{(f'市の発表では、報告{up["counts"]["hokoku"]}件・議案{up["counts"]["gian"]}件が出される予定です。') if up.get("counts") else ''}</p><div class="cards">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る →</a></p></section>"""
     body = f"""<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
 <h1><span class="grad">猫でもわかる</span><br>平塚市議会</h1>
 <p>議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p></div>
@@ -1150,6 +1150,50 @@ def load_upcoming(sessions):
     return ups[-1] if ups else None
 
 
+def sen_yen(n: int) -> str:
+    """千円単位の数を「7億5,714万5,000円」の形にする。"""
+    v = n * 1000
+    sign = "−" if v < 0 else ""
+    v = abs(v)
+    oku, man, rest = v // 100000000, (v % 100000000) // 10000, v % 10000
+    out = (f"{oku:,}億" if oku else "") + (f"{man:,}万" if man else "") + (f"{rest:,}" if rest or not (oku or man) else "")
+    return sign + out + "円"
+
+
+SUB_RE = re.compile(r"^(契約金額|指定管理者)")
+FACT_RE = re.compile(r"(契約金額（変更前）|（変更後）|契約金額|契約の相手方|指定管理者|指定期間)\s*")
+
+
+def upcoming_items(up) -> list:
+    """市の記者発表の小見出し（工事名称・施設名など）を、もとの議案にまとめる。あとから足した案件（extra_items）も入れる。"""
+    out, parent = [], None
+    for x in up.get("items", []):
+        if SUB_RE.match(x.get("overview", "")) and parent is not None:
+            name = re.sub(r"^(工事名称|名称)\s*", "", x["title"]).strip()
+            parts = FACT_RE.split(x["overview"])
+            facts = [(parts[i].replace("（変更後）", "契約金額（変更後）"), parts[i + 1].strip()) for i in range(1, len(parts) - 1, 2) if parts[i + 1].strip()]
+            generic = "次の" in parent.get("overview", "")
+            easy = x.get("easy", "") if generic or not parent.get("easy") else (parent["easy"] + x.get("easy", "") if x.get("easy") else parent["easy"])
+            item = {"title": f'{parent["title"]}（{name}）', "overview": f'{parent["overview"]} {x["title"]} {x["overview"]}', "easy": easy, "facts": facts, "details": []}
+            if parent.get("_used") is None:
+                out[out.index(parent)] = item
+                parent["_used"] = [item]
+            else:
+                out.insert(out.index(parent["_used"][-1]) + 1, item)
+                parent["_used"].append(item)
+            continue
+        x = dict(x)
+        out.append(x)
+        parent = x
+    for t in up.get("tables", []):
+        for x in out:
+            if x["title"] == t["after_title"]:
+                x["table"] = t
+    tail = [x for x in out if x["title"].startswith("追加提出予定")]
+    out = [x for x in out if not x["title"].startswith("追加提出予定")] + [dict(x) for x in up.get("extra_items", [])] + tail
+    return out
+
+
 def render_upcoming(up) -> str:
     if not up:
         body = """<h1>これから決まること</h1><p>次の定例会の予定が出たら、ここに載せます。</p>"""
@@ -1192,15 +1236,30 @@ def render_upcoming(up) -> str:
                            "location": {"@type": "Place", "name": "平塚市役所 議場", "address": "神奈川県平塚市浅間町9-1"}})
         sched += f'<tr><td>{e(x["d"])}</td><td>{e(x["what"])}</td><td style="white-space:nowrap">{mark}</td></tr>'
     items = ""
-    for x in up.get("items", []):
+    ulist = upcoming_items(up)
+
+    def tbl(t, three=True):
+        if not t:
+            return ""
+        head = "<tr><th>会計</th><th>増やす額</th><th>増やしたあとの合計</th></tr>" if three else "<tr><th>事業など</th><th>金額</th></tr>"
+        rows = "".join("<tr><td>" + e(r[0]) + "</td>" + "".join(f'<td class="num">{sen_yen(v)}</td>' for v in r[1:]) + "</tr>" for r in t["rows"])
+        return f'<p class="muted" style="margin:12px 0 4px">{e(t.get("caption", ""))}</p><div style="overflow-x:auto"><table class="tbl">{head}{rows}</table></div>'
+
+    for x in ulist:
         det = "".join(f"<li>{e(d)}</li>" for d in x.get("details", []))
         easy = f'<p class="easy" style="display:block">{e(x["easy"])}</p>' if x.get("easy") else ""
-        items += f"""<div class="up"><h3>{e(x['title'])}</h3>{easy}<details><summary>市の説明（そのまま）</summary><p>{e(x['overview'])}</p>{f'<ul>{det}</ul>' if det else ''}</details></div>"""
+        badge = f'<span class="chip" style="margin-bottom:6px">{e(x["badge"])}</span>' if x.get("badge") else ""
+        facts = ('<table class="tbl">' + "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in x["facts"]) + "</table>") if x.get("facts") else ""
+        src = f'<p class="muted">出典：<a href="{e(x["source"])}">{e(x["source_name"])}</a></p>' if x.get("source_name") else ""
+        items += f"""<div class="up">{badge}<h3>{e(x['title'])}</h3>{easy}{facts}{tbl(x.get('table'))}{tbl(x.get('main'), False)}{tbl(x.get('future'), False)}<details><summary>市の説明（そのまま）</summary><p>{e(x['overview'])}</p>{f'<ul>{det}</ul>' if det else ''}</details>{src}</div>"""
+    c = up.get("counts")
+    n_extra = sum(1 for x in up.get("extra_items", []) if x.get("badge"))
+    cnt_txt = (f'市の発表では、報告{c["hokoku"]}件・議案{c["gian"]}件の計{c["total"]}件です（補正予算は会計ごとに1件と数えます）。' + (f'そのあと議案{n_extra}件が追加されました。' if n_extra else "")) if c else ""
     if items:
-        lead = f'<p>市が発表した、{e(up["name"])}に出される予定の議案です。結果が出たら、ほかの議案と同じように説明ページを作ります。</p>'
+        lead = f'<p>市が発表した、{e(up["name"])}に出される予定の議案です。{cnt_txt}結果が出たら、ほかの議案と同じように説明ページを作ります。</p>'
         if not any(x.get("easy") for x in up["items"]):
             lead += '<p class="muted">やさしい説明は準備中です。いまは市の説明をそのまま載せています。</p>'
-        items = f'<section>{h2(f"出される予定の議案（{len(up["items"])}件）", "Bills")}{lead}{items}<p class="muted">出典：<a href="{e(up["press"])}">平塚市 記者発表「市議会定例会の提出案件」</a></p></section>'
+        items = f'<section>{h2("出される予定の議案", "Bills")}{lead}{items}<p class="muted">出典：<a href="{e(up["press"])}">平塚市 記者発表「市議会定例会の提出案件」</a></p></section>'
     else:
         items = f'<section>{h2("出される予定の議案", "Bills")}<p>市が議案の一覧を発表したら、ここに載せます。前回（令和8年9月定例会）は、定例会が始まる6日前に、市長の記者会見で発表されました。</p></section>'
     sched_sec = f'<section id="nittei">{h2(f"{up["name"]}の日程", "Schedule")}<table class="tbl"><tr><th>日</th><th>会議</th><th></th></tr>{sched}</table><p class="muted">{today.month}月{today.day}日時点の表示です。日程は変わることがあります。出典：<a href="{e(up["schedule_source"])}">平塚市議会「会議の日程」と傍聴のご案内</a></p><p>平塚市議会の定例会は、3月・6月・9月・12月の年4回です。<a href="shikumi.html">議会のしくみ</a></p></section>' if sched else ""
@@ -1211,7 +1270,7 @@ def render_upcoming(up) -> str:
 <section>{h2('見に行く・意見を伝える', 'Join')}<p>本会議はだれでも傍聴でき、インターネットでも見られます。<a href="sanka.html">参加のしかた</a></p></section>
 <section>{h2('これまでの定例会', 'Past sessions')}<p>終わった定例会で決まったことは、<a href="index.html#sessions">定例会ごとの一覧</a>と<a href="nendo/index.html">年度ごとのまとめ</a>にあります。</p></section>"""
     return page(f"平塚市議会の日程（{up['name']}）", body, path="kore.html",
-                desc=f"平塚市議会 {up['name']}の日程（{up.get('kaiki', '')}）。本会議・委員会の日と、出される予定の議案{len(up.get('items', []))}件を、結果が出る前にわかりやすく。",
+                desc=f"平塚市議会 {up['name']}の日程（{up.get('kaiki', '')}）。本会議・委員会の日と、出される予定の議案（契約の金額や相手、補正予算の内訳つき）を、結果が出る前にわかりやすく。",
                 ld=[crumbs(("日程とこれから決まること", "kore.html"))] + events,
                 full_title=f"平塚市議会の日程（{up['name']}）と、これから決まること｜{SITE_NAME}")
 
