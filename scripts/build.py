@@ -112,7 +112,7 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-t
 .cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
 @media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}.cards.more{grid-template-columns:1fr 1fr;gap:10px}.cards.more .card{padding:14px 12px}.cards.more .card span{font-size:12px;line-height:1.6}
 .card{display:block;background:#fff;border-radius:10px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-top:4px solid transparent;border-image:var(--grad) 1;border-image-slice:1 0 0 0}
-.card .cph{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:12/5;object-fit:cover;margin:-16px -16px 14px;border-radius:0}.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
+.nowbar{display:block;background:#fff;border-radius:10px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-left:5px solid var(--red)}.nowbar b{display:block;color:var(--red-d);font-size:13px}.nowbar span{display:block;font-weight:500;line-height:1.6}.card .cph{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:12/5;object-fit:cover;margin:-16px -16px 14px;border-radius:0}.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
 .fbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 10px}@media(min-width:640px){.fbtns{grid-template-columns:repeat(3,1fr)}}
 .fbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;color:var(--ink)}
 .fbtn::before{content:"";display:inline-block;width:12px;height:4px;margin-right:8px;vertical-align:middle;background:var(--grad);transform:skewX(-30deg)}.fbtn.on::before{background:#fff}.fbtn.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -207,7 +207,7 @@ document.getElementById('c-ref30').innerHTML+=rows(d.refs30);document.getElement
 document.getElementById('c-refnote').textContent='数え始めた日：'+(d.ref_since||'これから')+'。1回の訪問につき1回だけ数えます。';
 }}).catch(function(){{document.getElementById('c-total').textContent='いま数字を読み込めません。時間をおいて開いてください。'}})}})();
 </script>"""
-    return page("アクセス数", body, path="access.html", desc="猫でもわかる平塚市議会のアクセス数", ld=[crumbs(("アクセス数", "access.html"))])
+    return page("アクセス数", body, path="access.html", desc="猫でもわかる平塚市議会のアクセス数を公開しています。見られた回数（今日・7日間・30日間）、毎日の回数、よく見られているページ、どこから来たか。", ld=[crumbs(("アクセス数", "access.html"))])
 
 
 def share_html(text: str, url: str) -> str:
@@ -593,6 +593,32 @@ def also_read_html(u: str) -> str:
     return f'<section>{h2("あわせて読みたい", "Related")}<div class="cards">{cards}</div><p style="margin-top:12px"><a href="../index.html">ほかに決まったことを見る →</a></p></section>'
 
 
+def auto_faq(s: dict, it: dict, sm_: dict) -> list:
+    """議案ページの「よくある質問」。新しいことは足さず、同じページの説明・賛否・分からないことを、質問と答えの形に並べ直す。"""
+    out = []
+    pts = [p for p in sm_.get("points", []) if p.get("easy")]
+    if pts:
+        verb = "何が報告された？" if it.get("kind") == "報告" else "何が決まった？"
+        out.append((f"{it['label']}「{it['title']}」で{verb}", " ".join(p["easy"] for p in pts)))
+    vf, v = votes_for(s["key"], it["id"])
+    if it.get("kind") == "報告" and not it.get("result"):
+        out.append(("議会は賛成・反対を決めたの？", f"これは市からの報告で、採決はしていません。{s['name']}で報告されました。"))
+    elif it.get("result"):
+        res = vote_headline(vf, v, it["result"]) if v else it["result"]
+        out.append((f"{it['label']}「{it['title']}」の結果は？", f"{s['name']}で{res}。" + ("会派ごとの賛否は、このページの「会派ごとの賛否」に載せています。" if v else "")))
+    amts = [(p["title"], p["amount"]) for p in sm_.get("points", []) if p.get("amount")]
+    if amts:
+        out.append(("金額はいくら？", "、".join(f"{t}：{a}" for t, a in amts) + "。"))
+    if sm_.get("why"):
+        out.append(("なぜ必要なの？", " ".join(sm_["why"])))
+    who = sm_.get("who", [])
+    if who:
+        out.append(("だれに関係するの？", "、".join(f"{w['name']}（{w['desc']}）" if w.get("desc") else w["name"] for w in who) + "。"))
+    if sm_.get("unknowns"):
+        out.append(("まだ分かっていないことは？", " ".join(x if x.endswith(("。", "）")) else x + "。" for x in sm_["unknowns"])))
+    return out
+
+
 def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     sm_ = sm or {}
     headline = sm_.get("headline") or it["title"]
@@ -605,7 +631,8 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     calc = "".join(f"<p>{e(x)}</p>" for x in sm_.get("numbers", []))
     why = "".join(f"<p>{e(x)}</p>" for x in sm_.get("why", []))
     who = "".join(f"<li><b>{e(w['name'])}</b>：{e(w['desc'])}</li>" for w in sm_.get("who", []))
-    faq = "".join(f"<details><summary>{e(q['q'])}</summary><p>{e(q['a'])}</p></details>" for q in sm_.get("faq", []))
+    faqs = [(q["q"], q["a"]) for q in sm_.get("faq", [])] + auto_faq(s, it, sm_)
+    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs)
     unk = "".join(f"<li>{e(x)}</li>" for x in sm_.get("unknowns", []))
     cqa = "".join(f'<div class="cqa"><p class="q"><b>質問</b>{e(q["q"])}</p><p class="a"><b>市の答え</b>{e(q["a"])}</p>{f"<p class=\"muted\">{e(q['who'])}</p>" if q.get("who") else ""}</div>' for q in sm_.get("council_qa", []))
     src = "".join(f'<li><a href="{e(x["url"])}">{e(x["title"])}</a></li>' for x in sm_.get("sources", []))
@@ -657,9 +684,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
            "datePublished": s.get("first_seen", ""), "dateModified": s.get("updated", ""),
            "isBasedOn": [x for x in [s.get("source")] + [d.get("url") for d in s.get("pdfs", [])] if x],
            "sourceOrganization": {"@type": "GovernmentOrganization", "name": "平塚市議会", "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/"}}]
-    qa = [(f"{it['label']}「{it['title']}」で何が決まった？", " ".join(p.get("easy", "") for p in sm_.get("points", []) if p.get("easy"))),
-          (f"{it['label']}「{it['title']}」の結果は？", f"{s['name']}で{res}。")]
-    qa = [(q, a) for q, a in qa if a.strip()]
+    qa = [(q if "「" in q else f"{it['label']}「{it['title']}」について：{q}", a) for q, a in faqs if a.strip()]
     if qa:
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
@@ -820,7 +845,13 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
         picks = [x for x in upcoming_items(up) if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
         ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_ph)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
         upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。{(f'市の発表では、報告{up["counts"]["hokoku"]}件・議案{up["counts"]["gian"]}件が出される予定です。') if up.get("counts") else ''}</p><div class="cards">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る →</a></p></section>"""
-    body = f"""<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
+    st = up_state(up)
+    now_bar = ""
+    if st.get("in"):
+        now_bar = f'<a class="nowbar" href="kore.html"><b>いま開かれています</b><span>{e(up["name"])}（{e(st["last"])}に採決）。日程と、出されている議案を見る →</span></a>'
+    elif st.get("before"):
+        now_bar = f'<a class="nowbar" href="kore.html"><b>もうすぐ始まります</b><span>{e(up["name"])}（{e(st["first"])}から）。日程と、出される予定の議案を見る →</span></a>'
+    body = f"""{now_bar}<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
 <h1><span class="grad">猫でもわかる</span><br>平塚市議会</h1>
 <p>議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p></div>
 <div class="stats"><div class="stat"><b class="grad">{len(sessions)}<small>回</small></b><span>定例会</span></div><div class="stat"><b class="grad">{total}<small>件</small></b><span>議決・報告</span></div>{stat3}</div>
@@ -1164,6 +1195,33 @@ SUB_RE = re.compile(r"^(契約金額|指定管理者)")
 FACT_RE = re.compile(r"(契約金額（変更前）|（変更後）|契約金額|契約の相手方|指定管理者|指定期間)\s*")
 
 
+def up_state(up) -> dict:
+    """いま会期中かどうかと、最終日。日程（「12月9日（水）〜11日（金）」の形）から読む。"""
+    from datetime import date, timedelta, timezone
+    if not up:
+        return {"in": False}
+    today = datetime.now(timezone(timedelta(hours=9))).date()
+    ky, km = (int(v) for v in up["key"].split("-"))
+    days = []
+    for x in up.get("schedule", []):
+        m = re.match(r"(\d+)月(\d+)日", x["d"])
+        if not m:
+            continue
+        mo = int(m.group(1))
+        yr = ky - 1 if (km <= 3 and mo >= 11) else ky
+        m2 = re.search(r"〜(?:(\d+)月)?(\d+)日", x["d"])
+        try:
+            a = date(yr, mo, int(m.group(2)))
+            b = date(yr, int(m2.group(1) or mo), int(m2.group(2))) if m2 else a
+        except ValueError:
+            continue
+        days.append((a, b, x))
+    if not days:
+        return {"in": False}
+    last = days[-1]
+    return {"in": days[0][0] <= today <= last[1], "last": f"{last[0].month}月{last[0].day}日", "last_what": last[2]["what"], "before": today < days[0][0], "first": f"{days[0][0].month}月{days[0][0].day}日"}
+
+
 def upcoming_items(up) -> list:
     """市の記者発表の小見出し（工事名称・施設名など）を、もとの議案にまとめる。あとから足した案件（extra_items）も入れる。"""
     out, parent = [], None
@@ -1243,7 +1301,10 @@ def render_upcoming(up) -> str:
             return ""
         head = "<tr><th>会計</th><th>増やす額</th><th>増やしたあとの合計</th></tr>" if three else "<tr><th>事業など</th><th>金額</th></tr>"
         rows = "".join("<tr><td>" + e(r[0]) + "</td>" + "".join(f'<td class="num">{sen_yen(v)}</td>' for v in r[1:]) + "</tr>" for r in t["rows"])
-        return f'<p class="muted" style="margin:12px 0 4px">{e(t.get("caption", ""))}</p><div style="overflow-x:auto"><table class="tbl">{head}{rows}</table></div>'
+        if three:  # 3列はスマホではみ出すので、会計ごとに2行で見せる
+            rows = "".join(f'<tr><td><b>{e(r[0])}</b><br><span class="muted">増やしたあとの合計<br>{sen_yen(r[2])}</span></td><td class="num" style="white-space:nowrap">{sen_yen(r[1])}</td></tr>' for r in t["rows"])
+            head = "<tr><th>会計</th><th>増やす額</th></tr>"
+        return f'<p class="muted" style="margin:12px 0 4px">{e(t.get("caption", ""))}</p><table class="tbl">{head}{rows}</table>'
 
     for x in ulist:
         det = "".join(f"<li>{e(d)}</li>" for d in x.get("details", []))
