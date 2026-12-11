@@ -1076,7 +1076,7 @@ def render_area_index(areas: dict) -> str:
 <p class="muted">議案や請願の件名・説明に出てくる地名ごとにまとめています。（ ）の数字は件数です。</p>
 <div class="chips" style="justify-content:flex-start">{chips}</div>"""
     return page("地区・地名から探す", body, depth=1, path="area/index.html", desc="平塚市議会で決まったことを、真土・大神・四之宮など地区や地名ごとにまとめています。",
-                ld=[crumbs(("地区・地名から探す", "area/index.html"))])
+                ld=[crumbs(("地区・地名から探す", "area/index.html"))], full_title=f"平塚市議会で決まったことを地区・地名から探す｜{SITE_NAME}")
 
 
 def lastmods(sessions) -> dict:
@@ -1139,7 +1139,7 @@ def render_topic_index(topics: dict) -> str:
 <div class="chips" style="justify-content:flex-start">{chips}</div>
 <p><a href="../area/index.html">地区・地名から探す</a></p>"""
     return page("テーマから探す", body, depth=1, path="t/index.html", desc="平塚市議会で決まったことを、国民健康保険・学校給食・下水道・補正予算などテーマごとにまとめています。",
-                ld=[crumbs(("テーマから探す", "t/index.html"))])
+                ld=[crumbs(("テーマから探す", "t/index.html"))], full_title=f"平塚市議会で決まったことをテーマから探す｜{SITE_NAME}")
 
 
 # ---- これから決まること ----
@@ -1227,7 +1227,7 @@ GUIDE_SRC = {
 
 def render_guide() -> str:
     g = GUIDE_SRC
-    body = f"""<h1>議会に参加する</h1>
+    body = f"""<h1>平塚市議会に参加する（傍聴・中継・請願）</h1>
 <p class="muted">議会は、見ることも、意見を伝えることもできます。平塚市議会のページに書かれていることを、やさしい言葉でまとめました。くわしいことや最新の情報は、それぞれの「元のページ」で確かめてください。</p>
 <section>{h2('ネットやテレビで見る', 'Watch')}
 <ul><li>本会議は、インターネットで生中継されています。あとから録画も見られます（会議のおよそ7日後から、会議録が市のサイトに載るまで）。<a href="https://hiratsuka-city.stream.jfit.co.jp/">平塚市議会 インターネット中継</a></li>
@@ -1257,7 +1257,8 @@ def render_guide() -> str:
 <p class="muted">元のページ：<a href="{g['giin']}">議員一覧</a></p></section>"""
     return page("議会に参加する（傍聴・中継・請願・議員への連絡）", body, path="sanka.html",
                 desc="平塚市議会を見に行く（傍聴）、ネットで見る、請願・陳情を出す、議員に連絡する方法を、やさしい言葉で。",
-                ld=[crumbs(("議会に参加する", "sanka.html"))])
+                ld=[crumbs(("議会に参加する", "sanka.html"))],
+                full_title=f"平塚市議会の傍聴・ネット中継・請願の出し方｜{SITE_NAME}")
 
 
 
@@ -1599,7 +1600,8 @@ def render_glossary() -> str:
 <section>{h2('用語集', 'Glossary')}<dl class="terms">{items}</dl></section>"""
     dts = {"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "議会の言葉の説明（用語集）", "url": f"{SITE_URL}/yogo.html",
            "hasDefinedTerm": [{"@type": "DefinedTerm", "name": t[0], "description": t[2], "url": f"{SITE_URL}/yogo.html#{glossary.slug(t[0])}"} for t in glossary.TERMS]}
-    return page("議会の言葉の説明（用語集）", body, path="yogo.html", desc="専決処分、継続費、趣旨採択など、議会でよく出てくる言葉の説明", ld=[crumbs(("用語集", "yogo.html")), dts])
+    return page("議会の言葉の説明（用語集）", body, path="yogo.html", desc="専決処分、継続費、趣旨採択など、平塚市議会でよく出てくる言葉を、やさしい言葉で説明する用語集。実際の議案の例つき。", ld=[crumbs(("用語集", "yogo.html")), dts],
+                full_title=f"議会の用語集｜専決処分・継続費・趣旨採択などをやさしく説明｜{SITE_NAME}")
 
 
 def main():
