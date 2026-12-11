@@ -163,7 +163,8 @@ def crumbs(*items) -> dict:
         {"@type": "ListItem", "position": i, "name": n, "item": f"{SITE_URL}/{u}"} for i, (n, u) in enumerate([("ホーム", "")] + list(items), 1)]}
 
 
-GC_TAG = ("<script>(function(){if(navigator.webdriver)return;var p=location.pathname;if(p==='/index.html')p='/';"
+GC_TAG = ("<script>(function(){if(navigator.webdriver||/bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|inspect|scrap|fetch|monitor|python|curl|wget|http-client/i.test(navigator.userAgent))return;"
+          "var go=function(){var p=location.pathname;if(p==='/index.html')p='/';"
           f"var H={{apikey:'{SB_KEY}','Content-Type':'application/json'}};"
           "try{if(!sessionStorage.getItem('rf')){sessionStorage.setItem('rf','1');var r=document.referrer,h='';try{h=new URL(r).hostname.toLowerCase()}catch(e){}"
           "if(h!==location.hostname){var s='direct';if(h){s='other';var R=[[/(^|\\.)google\\./,'google'],[/(^|\\.)yahoo\\./,'yahoo'],[/(^|\\.)bing\\.com$/,'bing'],[/duckduckgo\\.com$/,'duckduckgo'],"
@@ -174,7 +175,11 @@ GC_TAG = ("<script>(function(){if(navigator.webdriver)return;var p=location.path
           "if(h==='gemini.google.com')s='gemini';else for(var i=0;i<R.length;i++){if(R[i][0].test(h)){s=R[i][1];break}}}"
           f"fetch('{SB_URL}/rest/v1/rpc/ref',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{s:s}})}}).catch(function(){{}})}}}}}}catch(e){{}}"
           "try{var k='hv'+new Date().toISOString().slice(0,10)+p;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}"
-          f"fetch('{SB_URL}/rest/v1/rpc/hit',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{p:p}})}}).catch(function(){{}})"
+          f"fetch('{SB_URL}/rest/v1/rpc/hit',{{method:'POST',keepalive:true,headers:H,body:JSON.stringify({{p:p}})}}).catch(function(){{}})}};"
+          # 開いて4秒たち、画面に見えているときだけ数える（ページを取りに来るだけのロボットを外す）
+          "var t=function(){if(document.visibilityState==='visible')setTimeout(function(){if(document.visibilityState==='visible')go()},4000)};"
+          "t();document.addEventListener('visibilitychange',function(){if(!window.__gc){t()}});"
+          "var g0=go;go=function(){if(window.__gc)return;window.__gc=1;g0()};"
           "})();</script>")
 
 
@@ -190,7 +195,8 @@ def render_access(sessions) -> str:
 <section>{h2('どこから来たか（30日間）', 'Where visitors come from')}<table class="tbl" id="c-ref30"><tr><th>来た場所</th><th>回数</th></tr></table>
 <p class="muted" id="c-refnote"></p>
 <details><summary>数え始めてからの合計</summary><table class="tbl" id="c-refall"><tr><th>来た場所</th><th>回数</th></tr></table></details></section>
-<section>{h2('数え方', 'How')}<p>ページを開いたときに「どのページが、いつ開かれたか」だけを記録しています。「どこから来たか」は、サイトに入ってきたときに1回だけ、Google検索・X・LINEなどの大まかな種類だけを記録します。見ていたページのURLや検索した言葉は記録していません。IPアドレス、名前、メールアドレスなど、人を見分けられる情報は記録していません。Cookieも使っていません。</p></section>
+<section>{h2('数え方', 'How')}<p>ページを開いたときに「どのページが、いつ開かれたか」だけを記録しています。「どこから来たか」は、サイトに入ってきたときに1回だけ、Google検索・X・LINEなどの大まかな種類だけを記録します。見ていたページのURLや検索した言葉は記録していません。IPアドレス、名前、メールアドレスなど、人を見分けられる情報は記録していません。Cookieも使っていません。</p>
+<p>2026年12月11日からは、検索エンジンなどのロボットを数えないようにしました（ページを開いて4秒たち、画面に見えているときだけ数えます）。それより前の数字には、ロボットがページを見て回った分が入っています。とくに12月3日と12月6日から8日は、その分で多くなっています。</p></section>
 <script>
 (function(){{var T={titles};
 function n(x){{return Number(x).toLocaleString('ja-JP')}}
@@ -1154,7 +1160,43 @@ def render_upcoming(up) -> str:
     if not up:
         body = """<h1>これから決まること</h1><p>次の定例会の予定が出たら、ここに載せます。</p>"""
         return page("これから決まること", body, path="kore.html")
-    sched = "".join(f'<tr><td>{e(x["d"])}</td><td>{e(x["what"])}</td></tr>' for x in up.get("schedule", []))
+    from datetime import date, timedelta, timezone
+    today = datetime.now(timezone(timedelta(hours=9))).date()
+    ky, km = (int(v) for v in up["key"].split("-"))
+
+    def span(txt):
+        """「12月9日（水）〜11日（金）」から、始まりと終わりの日付を取り出す。"""
+        m = re.match(r"(\d+)月(\d+)日", txt)
+        if not m:
+            return None, None
+        mo, d1 = int(m.group(1)), int(m.group(2))
+        yr = ky - 1 if (km <= 3 and mo >= 11) else ky
+        m2 = re.search(r"〜(?:(\d+)月)?(\d+)日", txt)
+        try:
+            a = date(yr, mo, d1)
+            b = date(yr, int(m2.group(1) or mo), int(m2.group(2))) if m2 else a
+        except ValueError:
+            return None, None
+        return a, b
+
+    spans = [span(x["d"]) for x in up.get("schedule", [])]
+    spans = [(a, b) for a, b in spans if a]
+    in_session = bool(spans) and spans[0][0] <= today <= spans[-1][1]
+    sched, nxt_done, events = "", False, []
+    for x in up.get("schedule", []):
+        a, b = span(x["d"])
+        mark = ""
+        if a:
+            if b < today:
+                mark = '<span class="muted">おわり</span>'
+            elif a <= today <= b:
+                mark = '<b style="color:var(--red-d)">きょう</b>'; nxt_done = True
+            elif not nxt_done:
+                mark = '<b style="color:var(--red-d)">次</b>'; nxt_done = True
+            events.append({"@type": "Event", "name": f"平塚市議会 {up['name']} {x['what']}", "startDate": a.isoformat(), "endDate": b.isoformat(),
+                           "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
+                           "location": {"@type": "Place", "name": "平塚市役所 議場", "address": "神奈川県平塚市浅間町9-1"}})
+        sched += f'<tr><td>{e(x["d"])}</td><td>{e(x["what"])}</td><td style="white-space:nowrap">{mark}</td></tr>'
     items = ""
     for x in up.get("items", []):
         det = "".join(f"<li>{e(d)}</li>" for d in x.get("details", []))
@@ -1167,13 +1209,17 @@ def render_upcoming(up) -> str:
         items = f'<section>{h2(f"出される予定の議案（{len(up["items"])}件）", "Bills")}{lead}{items}<p class="muted">出典：<a href="{e(up["press"])}">平塚市 記者発表「市議会定例会の提出案件」</a></p></section>'
     else:
         items = f'<section>{h2("出される予定の議案", "Bills")}<p>市が議案の一覧を発表したら、ここに載せます。前回（令和8年9月定例会）は、定例会が始まる6日前に、市長の記者会見で発表されました。</p></section>'
-    body = f"""<h1>これから決まること</h1>
-<p class="muted">次の定例会（{e(up['name'])}）で話し合われることです。{('会期は' + e(up['kaiki']) + 'です。') if up.get('kaiki') else ''}</p>
+    sched_sec = f'<section id="nittei">{h2(f"{up["name"]}の日程", "Schedule")}<table class="tbl"><tr><th>日</th><th>会議</th><th></th></tr>{sched}</table><p class="muted">{today.month}月{today.day}日時点の表示です。日程は変わることがあります。出典：<a href="{e(up["schedule_source"])}">平塚市議会「会議の日程」と傍聴のご案内</a></p><p>平塚市議会の定例会は、3月・6月・9月・12月の年4回です。<a href="shikumi.html">議会のしくみ</a></p></section>' if sched else ""
+    body = f"""<h1>平塚市議会の日程と、これから決まること</h1>
+<p class="muted">{'いま開かれている' if in_session else '次の'}定例会（{e(up['name'])}）の日程と、話し合われることです。{('会期は' + e(up['kaiki']) + 'です。') if up.get('kaiki') else ''}</p>
+{sched_sec}
 {items}
-{f'<section>{h2("日程", "Schedule")}<table class="tbl">{sched}</table><p class="muted">日程は変わることがあります。出典：<a href="{e(up["schedule_source"])}">平塚市議会「会議の日程」と傍聴のご案内</a></p></section>' if sched else ''}
-<section>{h2('見に行く・意見を伝える', 'Join')}<p>本会議はだれでも傍聴でき、インターネットでも見られます。<a href="sanka.html">参加のしかた</a></p></section>"""
-    return page(f"これから決まること（{up['name']}）", body, path="kore.html",
-                desc=f"平塚市議会{up['name']}に出される予定の議案と日程を、結果が出る前にわかりやすく。")
+<section>{h2('見に行く・意見を伝える', 'Join')}<p>本会議はだれでも傍聴でき、インターネットでも見られます。<a href="sanka.html">参加のしかた</a></p></section>
+<section>{h2('これまでの定例会', 'Past sessions')}<p>終わった定例会で決まったことは、<a href="index.html#sessions">定例会ごとの一覧</a>と<a href="nendo/index.html">年度ごとのまとめ</a>にあります。</p></section>"""
+    return page(f"平塚市議会の日程（{up['name']}）", body, path="kore.html",
+                desc=f"平塚市議会 {up['name']}の日程（{up.get('kaiki', '')}）。本会議・委員会の日と、出される予定の議案{len(up.get('items', []))}件を、結果が出る前にわかりやすく。",
+                ld=[crumbs(("日程とこれから決まること", "kore.html"))] + events,
+                full_title=f"平塚市議会の日程（{up['name']}）と、これから決まること｜{SITE_NAME}")
 
 
 # ---- 参加ガイド ----
