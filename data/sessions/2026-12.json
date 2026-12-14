@@ -29,6 +29,11 @@
       "session": "令和8年12月定例会",
       "title": "提出追加議案",
       "url": "https://www.city.hiratsuka.kanagawa.jp/common/200212195.pdf"
+    },
+    {
+      "session": "令和8年12月定例会",
+      "title": "提出追加議案(2)",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200212864.pdf"
     }
   ],
   "items": [
@@ -301,8 +306,17 @@
       "label": "議案第120号",
       "title": "監査委員の選任について",
       "result": "同意"
+    },
+    {
+      "id": "議案121",
+      "kind": "議案",
+      "number": 121,
+      "sub": null,
+      "label": "議案第121号",
+      "title": "物品購入契約の締結について",
+      "result": null
     }
   ],
   "first_seen": "2026-11-27T12:38:28+09:00",
-  "updated": "2026-12-01T00:31:12+09:00"
+  "updated": "2026-12-14T18:31:07+09:00"
 }
