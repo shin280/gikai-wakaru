@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tags import tags_for, topics_in  # noqa: E402
+from tags import FIELDS, tags_for, topics_in  # noqa: E402
 import ogp  # noqa: E402
 import glossary
 import furigana  # noqa: E402
@@ -58,7 +58,7 @@ h3{font-size:16px;margin:16px 0 4px}
 section{background:var(--card);border-radius:10px;padding:26px 24px 16px;margin-top:18px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
 p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:1.2em}li{margin-bottom:6px}
 .muted{color:var(--sub);font-size:13px}
-.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}details.older{border-top:1px solid var(--line);padding:12px 0 0}details.older summary{font-weight:500;color:var(--red-d);font-size:14px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}details.older{border-top:1px solid var(--line);padding:12px 0 0}details.fg{border-top:1px solid var(--line);padding:0}details.fg:first-of-type{border-top:1px solid var(--line)}details.fg summary{padding:14px 2px;font-size:16px;display:flex;justify-content:space-between;align-items:center;list-style:none}details.fg summary::-webkit-details-marker{display:none}details.fg summary small{font-weight:500;color:var(--sub);font-size:13px}details.fg summary small::after{content:'＋';margin-left:10px;color:var(--red-d);font-weight:700}details.fg[open] summary small::after{content:'－'}details.fg .item:first-of-type{border-top:1px solid var(--line);padding-top:14px}.fgctl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:0 0 10px}.fgall{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}details.older summary{font-weight:500;color:var(--red-d);font-size:14px}
 .badge{flex:none;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--okbg);color:var(--ok);margin-top:3px;white-space:nowrap;letter-spacing:.04em}
 .badge.ng{background:var(--ngbg);color:var(--ng)}.badge.none{background:#efefef;color:var(--sub)}
 .item .no{font-size:12px;color:var(--sub);display:block}.item .t{display:block;font-weight:500}
@@ -124,8 +124,8 @@ body.onlysm .nosm{display:none}
 .pn{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px}.pn a{text-decoration:none}
 nav.bn{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -1px 0 rgba(0,0,0,.06);display:flex;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
 nav.bn a{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;padding:16px 0 14px;line-height:1.2;position:relative;letter-spacing:.08em}nav.bn a::before{content:"";position:absolute;top:6px;left:50%;width:18px;height:3px;margin-left:-9px;background:var(--grad);transform:skewX(-30deg)}
-@media(min-width:900px){nav.bn{justify-content:center}nav.bn a{flex:0 0 181px}}
-body{padding-bottom:60px}
+
+body{padding-bottom:60px}.hn{display:none}@media(min-width:900px){nav.bn{display:none}body{padding-bottom:0}.hn{display:flex;gap:22px;margin-left:auto}.hn a{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:.06em}.hn a:hover{color:var(--red-d)}}
 .minicat{position:absolute;right:16px;top:12px;width:44px;height:auto}
 .footcat{display:block;width:40px;height:auto;margin:0 auto 12px;opacity:.85}
 .san{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;padding:18px 20px 12px}
@@ -149,6 +149,7 @@ E.onclick=function(){s(false)};D.onclick=function(){s(true)}})();
 [].forEach.call(document.querySelectorAll('.copyurl'),function(b){b.onclick=function(){var u=b.getAttribute('data-url');function ok(){b.textContent='コピーしました'}if(navigator.clipboard){navigator.clipboard.writeText(u).then(ok,function(){prompt('このリンクをコピーしてください',u)})}else{prompt('このリンクをコピーしてください',u)}}});
 (function(){var k=document.getElementById('kidbtn');if(!k)return;function u(){var on=document.body.classList.contains('kid');var m=document.querySelector('main'),n=document.querySelector('.kidnote');if(on&&!n&&m&&window.KIDNOTE){m.insertAdjacentHTML('afterbegin',KIDNOTE)}k.textContent=on?'小学生モードをやめる':'小学生モード';k.setAttribute('aria-pressed',on)}
 k.onclick=function(){var on=document.body.classList.toggle('kid');try{localStorage.setItem('kid',on?'1':'0')}catch(e){}u();window.scrollTo(0,0)};u()})();
+(function(){var a=document.querySelectorAll('.fgall');for(var i=0;i<a.length;i++)a[i].onclick=function(){var d=this.closest('section').querySelectorAll('details.fg'),op=this.textContent=='すべて開く';for(var j=0;j<d.length;j++)d[j].open=op;this.textContent=op?'すべて閉じる':'すべて開く'}})();
 (function(){var o=document.getElementById('only');if(!o)return;function f(){document.body.classList.toggle('onlysm',o.checked)}o.onchange=f;f()})();
 </script>"""
 
@@ -303,7 +304,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>{GC_TAG if GC_CODE else ''}</head><body>
 <script>try{{if(localStorage.getItem('kid')==='1')document.body.classList.add('kid')}}catch(e){{}}</script>
-<header class="site"><div class="wrap"><a class="logo" href="{root}index.html">{CAT_SVG.replace("{root}", root)}<span>猫でもわかる</span>平塚市議会</a><span class="tagline">HIRATSUKA CITY COUNCIL, MADE EASY</span></div></header>
+<header class="site"><div class="wrap"><a class="logo" href="{root}index.html">{CAT_SVG.replace("{root}", root)}<span>猫でもわかる</span>平塚市議会</a><span class="tagline">HIRATSUKA CITY COUNCIL, MADE EASY</span><nav class="hn" aria-label="メニュー"><a href="{root}index.html">ホーム</a><a href="{root}index.html#find">探す</a><a href="{root}index.html#sessions">定例会</a><a href="{root}yogo.html">用語</a></nav></div></header>
 <main class="wrap">{furigana.add(body)}{share_html(title if path else SITE_NAME, url) if path != "404.html" else ""}
 <footer><img class="footcat" src="{root}cat-sit-sm.png" alt="">
 <p class="kidwrap"><button type="button" id="kidbtn" aria-pressed="false">小学生モード</button></p>
@@ -496,8 +497,7 @@ def ba_html(it, sm):
     """むずかしい正式名称 → このサイトの見出し（すぐ下のh1）、の順に見せる。"""
     if not sm:
         return f'<p class="formal">正式名称：{e(it["label"])} {e(it["title"])}</p>'
-    return f'''<div class="ba" style="margin-bottom:0"><div class="from"><b>市の資料での名前</b>{e(it["label"])} {e(it["title"])}</div>
-<div class="arrow">▼ つまり</div></div>'''
+    return f'<p class="formal" style="margin:8px 0 14px;line-height:1.7"><b style="font-weight:500">市の資料での名前：</b>{e(it["label"])} {e(it["title"])}</p>'
 
 
 def glance_html(s, it, sm):
@@ -649,8 +649,8 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
         explain = '<div class="ai">この議案のわかりやすい説明はまだありません。件名と賛否、討論だけを載せています。</div>'
     body = f"""
 <div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span><span class="tag">{e(KIND_LABEL.get(it['kind'], it['kind']))}</span>{tags}</div>
+<h1 class="easy" style="margin-top:10px">{e(headline)}</h1><p class="detail h1" style="margin-top:10px">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
-<h1 class="easy" style="margin-top:6px">{e(headline)}</h1><p class="detail h1" style="margin-top:6px">{e(sm_.get('headline_detail') or headline)}</p>
 {glance_html(s, it, sm)}
 {explain}
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
@@ -706,7 +706,7 @@ def render_session(s: dict) -> str:
         items = [i for i in s["items"] if i["kind"] == kind]
         if not items:
             continue
-        rows = ""
+        rows = ""; byf = {}
         for it in items:
             sp = summary_path(s["key"], it["id"])
             sm = load_json(sp)
@@ -716,7 +716,14 @@ def render_session(s: dict) -> str:
             nd = len(debates_for(s, it)[1])
             vs += f'<span class="no">討論 {nd}人</span>' if nd else ""
             vs += tag_html(tags_for(item_text(it, load_json(sp))))
-            rows += f'<div class="item{"" if sm else " nosm"}">{badge(it["result"])}<div><span class="no">{e(it["label"])}</span>{t}{vs}</div></div>'
+            row = f'<div class="item{"" if sm else " nosm"}">{badge(it["result"])}<div><span class="no">{e(it["label"])}</span>{t}{vs}</div></div>'
+            rows += row
+            fl = tags_for(item_text(it, load_json(sp)))["fields"]
+            byf.setdefault(fl[0] if fl else "そのほか", []).append(row)
+        if len(items) >= 10 and len(byf) >= 3:
+            order = [f for f in FIELDS if f in byf] + (["そのほか"] if "そのほか" in byf else [])
+            rows = '<p class="fgctl"><span class="muted">分野ごとにまとめています。押すと開きます。</span><button type="button" class="fgall">すべて開く</button></p>' + "".join(
+                f'<details class="fg"><summary>{e(f)}<small>{len(byf[f])}件</small></summary>{"".join(byf[f])}</details>' for f in order)
         groups += f"<section>{h2(KIND_LABEL.get(kind, kind) + f'（{len(items)}件）', KIND_EN.get(kind, ''))}{rows}</section>"
     pdfs = "".join(f'<li><a href="{e(p["url"])}">{e(p["title"])}</a></li>' for p in s.get("pdfs", []))
     vf = load_json(DATA / "votes" / f"{s['key']}.json")
