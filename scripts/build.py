@@ -95,7 +95,7 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-t
 .more .card b{display:block;font-size:16px}.more .card span{display:block;font-size:13px;color:var(--sub);margin-top:4px}.pc{display:inline-block;margin-left:10px;font-size:13px;color:#555}.pcnote{font-size:12px}.up{background:#fff;border-radius:10px;padding:12px 16px;margin:10px 0;box-shadow:0 2px 14px rgba(0,0,0,.04)}.up h3{margin:0 0 6px;font-size:16px}.up summary{font-size:13px;color:#555;cursor:pointer}
 .author{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:20px}.author img{width:160px;height:160px;border-radius:50%;object-fit:cover;flex:none}.author h1{margin:0 0 6px}.author .name{font-size:22px;font-weight:700;margin:0 0 8px}.author .name small{font-size:12px;font-weight:400;color:var(--sub);margin-left:8px}
 .prof th{width:6.5em;color:var(--sub);font-weight:500;vertical-align:top}.tl{list-style:none;padding:0;margin:0;border-left:3px solid var(--red);padding-left:14px}.tl li{margin:0 0 12px}.tl b{display:block;font-size:13px;color:var(--red)}.tl span{font-size:15px}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:10px 6px;border-bottom:1px solid #eee;text-align:left}.tbl td.num,.tbl th:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:10px 6px;border-bottom:1px solid #eee;text-align:left}.tbl .nw{white-space:nowrap}@media(max-width:379px){.tbl .nw{white-space:normal}}.tbl td.num,.tbl th:last-child{text-align:right;white-space:nowrap;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 8px}
 .stat{background:#fff;border-radius:10px;padding:16px 8px;text-align:center;box-shadow:0 2px 14px rgba(0,0,0,.04)}
 .stat b{display:block;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:.02em}.stat b small{font-size:13px;margin-left:2px;color:var(--ink);-webkit-text-fill-color:var(--ink)}
@@ -110,9 +110,9 @@ footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-t
 .glance{display:grid;gap:8px;margin:14px 0}.glance div{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
 .glance span{display:block;font-size:11px;color:var(--sub);letter-spacing:.1em}.glance b{font-size:16px}
 .cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
-@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}.cards.more{grid-template-columns:1fr 1fr;gap:10px}.cards.more .card{padding:14px 12px}.cards.more .card span{font-size:12px;line-height:1.6}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}.card.pc4{display:none}@media(min-width:640px){.card.pc4{display:block}}.cards.more{grid-template-columns:1fr 1fr;gap:10px}.cards.more .card{padding:14px 12px}.cards.more .card span{font-size:12px;line-height:1.6}
 .card{display:block;background:#fff;border-radius:10px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-top:4px solid transparent;border-image:var(--grad) 1;border-image-slice:1 0 0 0}
-.nowbar{display:block;background:#fff;border-radius:10px;padding:12px 16px;margin:0 0 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-left:5px solid var(--red)}.nowbar b{display:block;color:var(--red-d);font-size:13px}.nowbar span{display:block;font-weight:500;line-height:1.6}.card .cph{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:12/5;object-fit:cover;margin:-16px -16px 14px;border-radius:0}.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
+.nowbar{display:block;background:#fff;border-radius:10px;padding:12px 16px;margin:14px 0;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-left:5px solid var(--red)}.nowbar b{display:block;color:var(--red-d);font-size:13px}.nowbar span{display:block;font-weight:500;line-height:1.6}.card .cph{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:12/5;object-fit:cover;margin:-16px -16px 14px;border-radius:0}.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
 .fbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 10px}@media(min-width:640px){.fbtns{grid-template-columns:repeat(3,1fr)}}
 .fbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;color:var(--ink)}
 .fbtn::before{content:"";display:inline-block;width:12px;height:4px;margin-right:8px;vertical-align:middle;background:var(--grad);transform:skewX(-30deg)}.fbtn.on::before{background:#fff}.fbtn.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -124,6 +124,7 @@ body.onlysm .nosm{display:none}
 .pn{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px}.pn a{text-decoration:none}
 nav.bn{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -1px 0 rgba(0,0,0,.06);display:flex;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
 nav.bn a{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;padding:16px 0 14px;line-height:1.2;position:relative;letter-spacing:.08em}nav.bn a::before{content:"";position:absolute;top:6px;left:50%;width:18px;height:3px;margin-left:-9px;background:var(--grad);transform:skewX(-30deg)}
+@media(min-width:900px){nav.bn{justify-content:center}nav.bn a{flex:0 0 181px}}
 body{padding-bottom:60px}
 .minicat{position:absolute;right:16px;top:12px;width:44px;height:auto}
 .footcat{display:block;width:40px;height:auto;margin:0 auto 12px;opacity:.85}
@@ -808,8 +809,8 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
             amt = first_amount(sm)
             if example is None or (amt and not first_amount(example[1])):
                 example = (it, sm)
-            if shown < 3:
-                cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
+            if shown < 4:
+                cards += f'<a class="card{" pc4" if shown == 3 else ""}" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
                 shown += 1
         more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る →</a></p>'
     ex = ""
@@ -1302,7 +1303,7 @@ def render_upcoming(up) -> str:
         head = "<tr><th>会計</th><th>増やす額</th><th>増やしたあとの合計</th></tr>" if three else "<tr><th>事業など</th><th>金額</th></tr>"
         rows = "".join("<tr><td>" + e(r[0]) + "</td>" + "".join(f'<td class="num">{sen_yen(v)}</td>' for v in r[1:]) + "</tr>" for r in t["rows"])
         if three:  # 3列はスマホではみ出すので、会計ごとに2行で見せる
-            rows = "".join(f'<tr><td><b>{e(r[0])}</b><br><span class="muted">増やしたあとの合計<br>{sen_yen(r[2])}</span></td><td class="num" style="white-space:nowrap">{sen_yen(r[1])}</td></tr>' for r in t["rows"])
+            rows = "".join(f'<tr><td><b>{e(r[0])}</b><br><span class="muted nw">増やしたあとの合計<br>{sen_yen(r[2])}</span></td><td class="num" style="white-space:nowrap">{sen_yen(r[1])}</td></tr>' for r in t["rows"])
             head = "<tr><th>会計</th><th>増やす額</th></tr>"
         return f'<p class="muted" style="margin:12px 0 4px">{e(t.get("caption", ""))}</p><table class="tbl">{head}{rows}</table>'
 
@@ -1498,9 +1499,9 @@ def render_suji(sessions) -> str:
             ag = sum(1 for it in s["items"] if any("反対" in x for x in vf["votes"].get(it["id"], {}).values()))
             hv = sum(1 for it in s["items"] if it["id"] in vf["votes"])
             tot_ag += ag; tot_un += hv - ag; tot_v += hv
-            rows += f'<tr><td><a href="s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{n}</td><td class="num">{hv - ag}</td><td class="num">{ag}</td></tr>'
+            rows += f'<tr><td class="nw"><a href="s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{n}</td><td class="num">{hv - ag}</td><td class="num">{ag}</td></tr>'
         else:
-            rows += f'<tr><td><a href="s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{n}</td><td class="num">—</td><td class="num">—</td></tr>'
+            rows += f'<tr><td class="nw"><a href="s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{n}</td><td class="num">—</td><td class="num">—</td></tr>'
     pct = f"{tot_un / tot_v * 100:.0f}" if tot_v else "—"
     res_rows = "".join(f'<tr><td>{e(k)}</td><td class="num">{v}</td></tr>' for k, v in sorted(results.items(), key=lambda x: -x[1]))
     # 2. 当初予算
@@ -1522,8 +1523,8 @@ def render_suji(sessions) -> str:
     first, last = sessions[-1]["name"], sessions[0]["name"]
     body = f"""<h1>数字で見る平塚市議会</h1>
 <p class="muted">このサイトに載せている{e(first)}から{e(last)}までの{len(sessions)}回の定例会を、数字でまとめました。もとの数字は、平塚市議会の「議決結果」と「ひらつか議会だより」、各議案の資料です。数え方はページの下に書いています。</p>
-<div class="role"><div><b>{tot}件</b>議案・報告・請願など</div><div><b>{pct}%</b>全会一致の割合</div><div><b>{len(pet)}件</b>請願</div></div>
-<section>{h2('定例会ごとの件数', 'By session')}<table class="tbl"><tr><th>定例会</th><th>件数</th><th>全会一致</th><th>反対があったもの</th></tr>{rows}</table>
+<div class="stats"><div class="stat"><b class="grad">{tot}<small>件</small></b><span>議決・報告</span></div><div class="stat"><b class="grad">{pct}<small>%</small></b><span>全会一致の割合</span></div><div class="stat"><b class="grad">{len(pet)}<small>件</small></b><span>請願</span></div></div>
+<section>{h2('定例会ごとの件数', 'By session')}<table class="tbl"><tr><th>定例会</th><th class="nw">件数</th><th class="nw">全会一致</th><th>反対が<wbr>あったもの</th></tr>{rows}</table>
 <p><a href="wareta.html">反対があった{tot_ag}件の一覧を見る</a></p>
 <p class="muted">「全会一致」「反対があったもの」は、会派ごとの賛否が「ひらつか議会だより」に載っている議案だけを数えています（合わせて{tot_v}件。全会一致{tot_un}件、反対があったもの{tot_ag}件）。「—」は、議会だよりがまだ出ていない定例会です。</p></section>
 <section>{h2('結果の内訳', 'Results')}<table class="tbl"><tr><th>結果</th><th>件数</th></tr>{res_rows}</table>
@@ -1657,7 +1658,7 @@ def render_shikumi(sessions) -> str:
     for nm, tan in IINKAI:
         n = sum(1 for x in names if nm in x.get("roles", ""))
         cnt = "議長をのぞく全員" if nm == "予算決算常任委員会" else (f"{n}人" if n else "—")
-        irows += f"<tr><td><b>{e(nm)}</b></td><td>{e(tan)}</td><td class=\"num\">{cnt}</td></tr>"
+        irows += f"<tr><td><b>{e(nm)}</b><br><span class=\"muted\" style=\"font-size:13px\">{e(tan)}</span></td><td class=\"num\">{cnt}</td></tr>"
     def months_of(pred):
         ms = sorted({s["month"] for s in sessions for it in s["items"] if pred(it)}, key=lambda x: (x - 4) % 12)
         return "・".join(f"{x}月" for x in ms)
@@ -1680,7 +1681,7 @@ def render_shikumi(sessions) -> str:
 <section>{h2('本会議と委員会', 'Plenary and committees')}
 <p><a href="y/本会議.html">本会議</a>は、議員全員が集まる会議です。議会としての最後の答えは、ここで決めます。</p>
 <p>議案は数が多く内容も細かいので、分野ごとの<b>常任委員会</b>に分かれて、くわしく調べます。平塚市議会の常任委員会は5つです。</p>
-<div style="overflow-x:auto"><table class="tbl"><tr><th>委員会</th><th>担当</th><th>人数</th></tr>{irows}</table></div>
+<div style="overflow-x:auto"><table class="tbl"><tr><th>委員会と、担当すること</th><th>人数</th></tr>{irows}</table></div>
 <ul><li><b>議会運営委員会</b>：議会の進め方を話し合う委員会です。</li>
 <li><b>特別委員会</b>：必要なときに、議会の議決で作る委員会です。</li></ul></section>
 <section>{h2('定例会の流れ', 'Flow')}
