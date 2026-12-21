@@ -1309,7 +1309,9 @@ def render_upcoming(up) -> str:
     for x in ulist:
         det = "".join(f"<li>{e(d)}</li>" for d in x.get("details", []))
         easy = f'<p class="easy" style="display:block">{e(x["easy"])}</p>' if x.get("easy") else ""
-        badge = f'<span class="chip" style="margin-bottom:6px">{e(x["badge"])}</span>' if x.get("badge") else ""
+        # 会期の途中で先に決まった議案には、手で足した印（upcoming の badges）を付ける
+        bt = x.get("badge") or up.get("badges", {}).get(x["title"])
+        badge = f'<span class="chip" style="margin-bottom:6px">{e(bt)}</span>' if bt else ""
         facts = ('<table class="tbl">' + "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in x["facts"]) + "</table>") if x.get("facts") else ""
         src = f'<p class="muted">出典：<a href="{e(x["source"])}">{e(x["source_name"])}</a></p>' if x.get("source_name") else ""
         items += f"""<div class="up">{badge}<h3>{e(x['title'])}</h3>{easy}{facts}{tbl(x.get('table'))}{tbl(x.get('main'), False)}{tbl(x.get('future'), False)}<details><summary>市の説明（そのまま）</summary><p>{e(x['overview'])}</p>{f'<ul>{det}</ul>' if det else ''}</details>{src}</div>"""

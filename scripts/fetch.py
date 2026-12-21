@@ -80,7 +80,8 @@ def parse_results(html: str) -> dict:
             for w in window:
                 if ITEM_RE.search(w) and w is not window[0]:
                     break  # 次の案件に入った
-                rm = RESULT_RE.search(w)
+                # 〔（仮称）土沢認定こども園…〕のような件名の補足の中の「認定」などを結果と取り違えない
+                rm = None if w.lstrip(" 　").startswith(("〔", "[")) else RESULT_RE.search(w)
                 if rm and not result:
                     result = rm.group(1)
                     w = (w[:rm.start()] + w[rm.end():]).strip()
