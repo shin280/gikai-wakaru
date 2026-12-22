@@ -1499,13 +1499,17 @@ def render_suji(sessions) -> str:
     # 2. 当初予算
     bt = budget_table(sessions); years = sorted(bt)
     bhead = "".join(f"<th>令和{y}年度</th>" for y in years)
+    # 会計ごとに、年度を縦に並べた棒グラフ（棒の長さは、その会計の一番多い年度を100%とする）
     brows = ""
     for acc, easy in ACCOUNTS:
-        cells = ""
+        vals = {y: (yen(bt[y][acc][0]) or 0) if bt[y].get(acc) and bt[y][acc][0] else 0 for y in years}
+        top = max(vals.values()) or 1
+        lines = ""
         for y in years:
             v = bt[y].get(acc)
-            cells += f'<td class="num">{f"""<a href="{v[1]}">{e(v[0])}</a>""" if v and v[0] else ("<a href=" + chr(34) + v[1] + chr(34) + ">説明を見る</a>" if v else "—")}</td>'
-        brows += f"<tr><td><b>{e(easy)}</b><br><small class=\"muted\">{e(acc)}</small></td>{cells}</tr>"
+            amt = f'<a href="{v[1]}">{e(v[0])}</a>' if v and v[0] else (f'<a href="{v[1]}">説明を見る</a>' if v else "—")
+            lines += f'<div class="byr"><span>令和{y}年度</span><i><em style="width:{vals[y] / top * 100:.1f}%"></em></i><b>{amt}</b></div>'
+        brows += f'<div class="bac"><h3>{e(easy)}{f"<small>{e(acc)}</small>" if easy != acc else ""}</h3>{lines}</div>'
     # 3. 請願
     pet = [(s, it) for s in sessions for it in s["items"] if it["id"].startswith("請願")]
     pres = {}
@@ -1522,7 +1526,8 @@ def render_suji(sessions) -> str:
 <section>{h2('結果の内訳', 'Results')}<table class="tbl"><tr><th>結果</th><th>件数</th></tr>{res_rows}</table>
 <p class="muted">結果の呼び方は議案の種類で変わります（<a href="y/議決の呼び方.html">議決の呼び方</a>）。</p></section>
 <section>{h2('当初予算の移り変わり', 'Budget')}<p>毎年3月の定例会で決める、1年分の予算（当初予算）の額です。年度の途中で増やしたり減らしたりした分（補正予算）は入っていません。</p>
-<div style="overflow-x:auto"><table class="tbl"><tr><th>会計</th>{bhead}</tr>{brows}</table></div>
+{brows}
+<p class="muted">棒の長さは、同じ会計の中で一番多い年度をいっぱいにして比べたものです。会計どうしの大きさは比べられません。</p>
 <p class="muted">額をタップすると、その議案の説明ページが開きます。「説明を見る」となっている会計は、説明ページに額を載せられていないものです。</p></section>
 <section>{h2('請願の結果', 'Petitions')}<p>市民から出された請願は{len(pet)}件で、結果は{e(pet_txt)}でした。</p><p><a href="t/請願.html">請願の一覧を見る</a></p></section>
 <section>{h2('年度ごとに見る', 'By year')}<p><a href="nendo/index.html">年度ごとのまとめ</a>　<a href="shikumi.html">議会のしくみ</a></p></section>
