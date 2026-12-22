@@ -577,8 +577,8 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 <div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span><span class="tag">{e(KIND_LABEL.get(it['kind'], it['kind']))}</span>{tags}</div>
 <h1 class="easy">{e(headline)}</h1><p class="detail h1">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
-{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {glance_html(s, it, sm)}
+{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {explain}
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
 {f'<section class="kh">{h2('数字で見ると','In numbers')}{calc}</section>' if calc else ''}
@@ -710,17 +710,18 @@ var oq=document.getElementById('onlyq'),box=document.getElementById('q'),list=do
 if(!box)return;var data=[],on=null;
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var q=box.value.trim(),hits=[];
- if(!q&&!on){list.innerHTML='';document.getElementById('latest').style.display='';return}
- document.getElementById('latest').style.display='none';
+ document.body.classList.toggle('srch',!!(q||on));
+ if(!q&&!on){list.innerHTML='';return}
  data.forEach(function(d){var txt=[d.s,d.l,d.t,d.h,d.v,d.f.join(' '),d.a.join(' ')].join(' ');
   if(q&&q.split(/\\s+/).some(function(w){return txt.indexOf(w)<0}))return;
   if(on&&d.f.indexOf(on)<0&&d.a.indexOf(on)<0)return;if(oq&&oq.checked&&!d.h)return;hits.push(d)});
- list.innerHTML='<section><h2>'+hits.length+'件</h2>'+hits.slice(0,200).map(function(d){
+ list.innerHTML='<section><h2>'+(q?'「'+esc(q)+'」':'')+(on?esc(on):'')+'：'+hits.length+'件</h2><p><button type="button" class="fgall" id="sclr">探すのをやめて戻る</button></p>'+(hits.length?'':'<p>見つかりませんでした。「保育園」を「保育」にするなど、短い言葉で試してください。</p>')+hits.slice(0,200).map(function(d){
   var cls=/否決|不採択|不同意|不承認|不認定/.test(d.r)?'ng':'';
-  return '<div class="item"><span class="badge '+cls+'">'+esc(d.r||'報告')+'</span><div><span class="no">'+esc(d.s+' '+d.l)+'</span><a class="t" href="'+esc(d.u)+'">'+esc(d.h||d.t)+'</a>'+(d.v?'<span class="no">'+esc(d.v)+'</span>':'')+'</div></div>'}).join('')+'</section>'}
+  return '<div class="item"><span class="badge '+cls+'">'+esc(d.r||'報告')+'</span><div><span class="no">'+esc(d.s+' '+d.l)+'</span><a class="t" href="'+esc(d.u)+'">'+esc(d.h||d.t)+'</a>'+(d.v?'<span class="no">'+esc(d.v)+'</span>':'')+'</div></div>'}).join('')+'</section>';
+ document.getElementById('sclr').onclick=function(){box.value='';on=null;chips.forEach(function(x){x.classList.remove('on')});draw();window.scrollTo(0,0)}}
 fetch('search.json').then(function(r){return r.json()}).then(function(j){data=j;draw()});
-box.addEventListener('input',draw);if(oq)oq.addEventListener('change',draw);
-chips.forEach(function(c){c.addEventListener('click',function(){on=(on===c.dataset.f)?null:c.dataset.f;chips.forEach(function(x){x.classList.toggle('on',x.dataset.f===on)});draw()})});
+box.addEventListener('input',draw);box.addEventListener('keydown',function(e){if(e.key==='Enter')box.blur()});if(oq)oq.addEventListener('change',draw);
+chips.forEach(function(c){c.addEventListener('click',function(){on=(on===c.dataset.f)?null:c.dataset.f;chips.forEach(function(x){x.classList.toggle('on',x.dataset.f===on)});draw();if(on)list.scrollIntoView()})});
 })();
 </script>"""
 
@@ -793,19 +794,20 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     st = up_state(up)
     now_bar = ""
     if st.get("in"):
-        now_bar = f'<a class="nowbar" href="kore.html"><b>いま開かれています</b><span>{e(up["name"])}は{e(st["last"])}に採決。日程と議案を見る</span></a>'
+        now_bar = f'<a class="nowbar" href="kore.html"><b>いま開かれています</b><span>{e(re.sub(r"^.*年", "", up["name"]))}は{e(st["last"])}に採決</span></a>'
     elif st.get("before"):
-        now_bar = f'<a class="nowbar" href="kore.html"><b>もうすぐ始まります</b><span>{e(up["name"])}は{e(st["first"])}から。日程と議案を見る</span></a>'
-    body = f"""{now_bar}<div class="hero"><div class="htop"><h1><span class="grad">猫でもわかる</span><br>平塚市議会</h1>
-<p class="lead">議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p><img class="hcat" src="cat-body-sm.png" alt="" width="256" height="400"></div>
+        now_bar = f'<a class="nowbar" href="kore.html"><b>もうすぐ始まります</b><span>{e(re.sub(r"^.*年", "", up["name"]))}は{e(st["first"])}から</span></a>'
+    body = f"""{now_bar}<div class="hero"><div class="htop"><h1><span class="grad">猫でもわかる</span><wbr>平塚市議会</h1>
+<p class="lead">議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p><img class="hcat" src="cat-body-sm.png" alt="" width="256" height="400">
+<div class="sbox" id="find"><label for="q">決まったことを探す</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="例：公民館、保育、補聴器" autocomplete="off"><a href="#fields">地区や分野からも探せます</a></div></div>
 {hero}</div>
-{f'<section>{h2('最近決まったこと','Latest')}<div class="cards lead">{cards}</div>{more}</section>' if cards else ''}
-{upc}
-<section id="find">{h2('自分に関係あることを探す', 'Find')}<input id="q" class="search" type="search" placeholder="例：保育、補聴器、公民館" aria-label="キーワードで探す">
-<div class="fbtns">{chips}</div><div class="chips">{achips}</div>
-<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
-<div id="results"></div>
+<div id="results" aria-live="polite"></div>
 <div id="latest">
+{f'<section>{h2('最近決まったこと','Latest')}<div class="cards lead">{cards}</div>{more}</section>' if cards else ''}
+<section id="fields">{h2('地区や分野から探す', 'Find')}<h3>住んでいる地区</h3><div class="chips">{achips}</div>
+<h3>気になる分野</h3><div class="fbtns">{chips}</div>
+<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
+{upc}
 <section id="sessions">{h2('これまでの' + str(total) + '件', 'Sessions')}<p>{len(sessions)}回の定例会で扱われた{total}件を、1件1マスで並べました。賛否が議会だよりに載っている{un_ + ag_}件のうち、{un_}件は全会一致、<a href="wareta.html">{ag_}件は反対がありました</a>。</p>
 <ul class="maplg"><li><i class="sq a"></i><span>反対があった</span></li><li><i class="sq"></i><span>全会一致</span></li><li><i class="sq r"></i><span>採決なし・記載なし</span></li></ul>{rows or '<p>まだデータがありません。</p>'}</section>
 {about_sec}
