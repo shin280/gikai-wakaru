@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
-RED = (255, 0, 51)
+RED = (230, 0, 18)
 INK = (22, 24, 29)
 SUB = (100, 106, 115)
 FONT_DIRS = [Path("/usr/share/fonts/opentype/noto"), Path("/usr/share/fonts/truetype/noto")]
