@@ -93,6 +93,70 @@
   "file": "ph-nogyo2.jpg",
   "source": "Unsplash",
   "url": "https://unsplash.com/photos/C7HGPzPFPhE",
-  "author": "Dennis Peterson"
+  "author": "Dennis Peterson",
+  "words": [
+   "農"
+  ]
+ },
+ {
+  "field": "防災・消防",
+  "file": "ph-shobo2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/RR9oBch57To",
+  "author": "Dottie Di Liddo"
+ },
+ {
+  "field": "まちづくり・道路",
+  "file": "ph-doro2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/4993XnXQKHY",
+  "author": "Shane"
+ },
+ {
+  "field": "まちづくり・道路",
+  "file": "ph-doro3.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/p3Ip8U0eNNM",
+  "author": "Lucian Alexe"
+ },
+ {
+  "field": "子育て・教育",
+  "file": "ph-kyoiku2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/siaZOhMQsMM",
+  "author": "Sonya Lynne"
+ },
+ {
+  "field": "産業・農業",
+  "file": "ph-nogyo3.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/e7NPdTlYlz0",
+  "author": "Kiona",
+  "words": [
+   "農"
+  ]
+ },
+ {
+  "field": "産業・農業",
+  "file": "ph-nogyo4.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/4KnaYSLHnAI",
+  "author": "Pranav Gavali",
+  "words": [
+   "農"
+  ]
+ },
+ {
+  "field": "福祉・医療",
+  "file": "ph-iryo3.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/4dE-R67G-os",
+  "author": "XT7 Core",
+  "words": [
+   "障がい",
+   "障害者",
+   "車いす",
+   "介護"
+  ]
  }
 ]

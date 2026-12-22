@@ -741,7 +741,7 @@ def render_session(s: dict) -> str:
         if len(items) >= 10 and len(byf) >= 3:
             order = [f for f in FIELDS if f in byf] + (["そのほか"] if "そのほか" in byf else [])
             rows = '<p class="fgctl"><span class="muted">分野ごとにまとめています。押すと開きます。</span><button type="button" class="fgall">すべて開く</button></p>' + "".join(
-                f'<details class="fg"><summary><span class="fgn">{f'<img src="../{PHOTOS[f][0]}" alt="" width="1200" height="500" loading="lazy" decoding="async">' if f in PHOTOS else '<i></i>'}<span>{e(f)}</span></span><small>{len(byf[f])}件</small></summary>{"".join(byf[f])}</details>' for f in order)
+                f'<details class="fg"><summary><span class="fgn">{f'<img src="../{THUMB[f]}" alt="" width="1200" height="500" loading="lazy" decoding="async">' if f in THUMB else '<i></i>'}<span>{e(f)}</span></span><small>{len(byf[f])}件</small></summary>{"".join(byf[f])}</details>' for f in order)
         groups += f"<section>{h2(KIND_LABEL.get(kind, kind) + f'（{len(items)}件）', KIND_EN.get(kind, ''))}{rows}</section>"
     pdfs = "".join(f'<li><a href="{e(p["url"])}">{e(p["title"])}</a></li>' for p in s.get("pdfs", []))
     vf = load_json(DATA / "votes" / f"{s['key']}.json")
@@ -920,14 +920,29 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 
 PHOTOS: dict = {}
 HERO: dict = {}
+THUMB: dict = {}  # 分野の一覧の小さい写真（その分野の最初の1枚）
 PHOTO_WORDS: dict = {}  # words のある写真は、その言葉が出てくる議案だけに使う（例：プールの写真）
 for _x in (load_json(DATA / "photos.json") or []):
+    THUMB.setdefault(_x["field"], _x["file"])
     if _x.get("words"):
         PHOTO_WORDS.setdefault(_x["field"], []).append((_x["file"], _x["words"]))
         continue
     PHOTOS.setdefault(_x["field"], []).append(_x["file"])
     if _x.get("hero", True):  # hero=false は、大きく出すと商品名などが目立つ写真
         HERO.setdefault(_x["field"], []).append(_x["file"])
+
+
+def photo_order(fields, text: str) -> list:
+    """写真を選ぶときの分野の順番。言葉がたまたま一致しただけの分野より、議案の中身に合う分野を先にする。"""
+    fs = list(fields)
+    if "システム障害" in text:  # 「障害」で福祉に入ってしまうもの
+        fs = [f for f in fs if f != "福祉・医療"]
+    first = None
+    if "功労者" in text or "副市長" in text or ("委員" in text and any(w in text for w in ("選ぶこと", "推薦すること"))):
+        first = "人事・表彰"
+    elif "市のふだんの予算" in text or "一般会計" in text:
+        first = "予算・決算"
+    return [first] + [f for f in fs if f != first] if first else fs
 
 
 def word_photos(field: str, text: str) -> list:
@@ -937,9 +952,10 @@ def word_photos(field: str, text: str) -> list:
 def hero_photo(fields, root: str, seed: str, text: str = "") -> str:
     """ページの上に置く横長の写真。分野に合う写真から、ページごとに決まった1枚を選ぶ。"""
     import zlib
-    for f in fields:
-        if f in HERO:
-            ph = (word_photos(f, text) or [HERO[f][zlib.crc32(seed.encode()) % len(HERO[f])]])[0]
+    for f in photo_order(fields, text):
+        cand = word_photos(f, text) or HERO.get(f, [])
+        if cand:
+            ph = cand[zlib.crc32(seed.encode()) % len(cand)]
             return f'<figure class="hph"><img src="{root}{ph}" alt="" width="1200" height="500" decoding="async"><figcaption>写真はイメージです</figcaption></figure>'
     return ""
 
@@ -951,7 +967,7 @@ def photo_html(text: str, root: str = "", used=None) -> str:
 
 def photo_fields(fields, root: str = "", used=None, text: str = "") -> str:
     """used を渡すと、同じ並びの中で同じ写真をくり返さない（合う写真がもうなければ、写真なし）。"""
-    for f in fields:
+    for f in photo_order(fields, text):
         for ph in word_photos(f, text) + PHOTOS.get(f, []):
             if used is None or ph not in used:
                 if used is not None:
@@ -1226,7 +1242,7 @@ def render_topic(topic: str, entries: list) -> str:
     rows = "".join(item_row(s, it) for s, it in entries)
     first, last = entries[-1][0]["name"], entries[0][0]["name"]
     body = f"""<h1>{e(topic)}について、平塚市議会で決まったこと</h1>
-{hero_photo([f for x, i in entries for f in tags_for(item_text(i, load_json(summary_path(x["key"], i["id"]))))["fields"]] if not tags_for(topic)["fields"] else tags_for(topic)["fields"], "../", topic)}
+{hero_photo([f for x, i in entries for f in tags_for(item_text(i, load_json(summary_path(x["key"], i["id"]))))["fields"]] if not tags_for(topic)["fields"] else tags_for(topic)["fields"], "../", topic, topic)}
 <p>{e(list_lead(f"{topic}に関係する", entries))}</p>
 <p class="muted">議案や請願の件名・説明に「{e(topic)}」に関係する言葉が出てくるものを、新しい順に集めています（{e(first)}から{e(last)}まで）。言葉が一致したものを機械的に集めているので、関係の薄いものが混ざることがあります。</p>
 <section>{h2(f'{len(entries)}件', 'Decided')}{rows}</section>
