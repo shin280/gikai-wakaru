@@ -14,33 +14,11 @@
   "author": "Etactics Inc"
  },
  {
-  "field": "防災・消防",
-  "file": "ph-shobo.jpg",
-  "source": "Unsplash",
-  "url": "https://unsplash.com/photos/FgHpQZzzxU8",
-  "author": "Kaden Thompson"
- },
- {
   "field": "まちづくり・道路",
   "file": "ph-doro.jpg",
   "source": "Unsplash",
   "url": "https://unsplash.com/photos/eZsT7oQhG4I",
   "author": ""
- },
- {
-  "field": "環境・ごみ",
-  "file": "ph-kankyo.jpg",
-  "source": "Unsplash",
-  "url": "https://unsplash.com/photos/aK859Jaekls",
-  "author": "Killari Hotaru",
-  "hero": false
- },
- {
-  "field": "産業・農業",
-  "file": "ph-nogyo.jpg",
-  "source": "Unsplash",
-  "url": "https://unsplash.com/photos/C7HGPzPFPhE",
-  "author": "Dennis Peterson"
  },
  {
   "field": "施設・工事",
@@ -57,17 +35,64 @@
   "author": "Franck V."
  },
  {
-  "field": "人事・表彰",
-  "file": "ph-jinji.jpg",
-  "source": "Unsplash",
-  "url": "https://unsplash.com/photos/_XeQ8XEWb4Q",
-  "author": "Radission US"
- },
- {
   "field": "議会・行政のしくみ",
   "file": "ph-gikai.jpg",
   "source": "Unsplash",
   "url": "https://unsplash.com/photos/zBZZfr8_0ME",
   "author": "Daniel Emale"
+ },
+ {
+  "field": "福祉・医療",
+  "file": "ph-iryo2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/EKHB_4kEYzw",
+  "author": "Nani Chavez"
+ },
+ {
+  "field": "環境・ごみ",
+  "file": "ph-kankyo2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/RkIsyD_AVvc",
+  "author": "Pawel Czerwinski"
+ },
+ {
+  "field": "施設・工事",
+  "file": "ph-koji2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/j4_gi5yHZxU",
+  "author": "z pm",
+  "words": [
+   "プール",
+   "水泳",
+   "競泳"
+  ]
+ },
+ {
+  "field": "予算・決算",
+  "file": "ph-yosan2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/54bvLAWhWAM",
+  "author": "maks_d"
+ },
+ {
+  "field": "人事・表彰",
+  "file": "ph-jinji2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/n9AaeihA9HI",
+  "author": "Clay Banks"
+ },
+ {
+  "field": "議会・行政のしくみ",
+  "file": "ph-gikai2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/ULh0i2txBCY",
+  "author": "Pawel Chu"
+ },
+ {
+  "field": "産業・農業",
+  "file": "ph-nogyo2.jpg",
+  "source": "Unsplash",
+  "url": "https://unsplash.com/photos/C7HGPzPFPhE",
+  "author": "Dennis Peterson"
  }
 ]

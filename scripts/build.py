@@ -666,7 +666,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 <div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span><span class="tag">{e(KIND_LABEL.get(it['kind'], it['kind']))}</span>{tags}</div>
 <h1 class="easy" style="margin-top:10px">{e(headline)}</h1><p class="detail h1" style="margin-top:10px">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
-{hero_photo(t["fields"], "../", s["key"] + it["id"])}
+{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {glance_html(s, it, sm)}
 {explain}
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
@@ -920,31 +920,39 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 
 PHOTOS: dict = {}
 HERO: dict = {}
+PHOTO_WORDS: dict = {}  # words のある写真は、その言葉が出てくる議案だけに使う（例：プールの写真）
 for _x in (load_json(DATA / "photos.json") or []):
+    if _x.get("words"):
+        PHOTO_WORDS.setdefault(_x["field"], []).append((_x["file"], _x["words"]))
+        continue
     PHOTOS.setdefault(_x["field"], []).append(_x["file"])
     if _x.get("hero", True):  # hero=false は、大きく出すと商品名などが目立つ写真
         HERO.setdefault(_x["field"], []).append(_x["file"])
 
 
-def hero_photo(fields, root: str, seed: str) -> str:
+def word_photos(field: str, text: str) -> list:
+    return [f for f, ws in PHOTO_WORDS.get(field, []) if any(w in text for w in ws)]
+
+
+def hero_photo(fields, root: str, seed: str, text: str = "") -> str:
     """ページの上に置く横長の写真。分野に合う写真から、ページごとに決まった1枚を選ぶ。"""
     import zlib
     for f in fields:
         if f in HERO:
-            ph = HERO[f][zlib.crc32(seed.encode()) % len(HERO[f])]
+            ph = (word_photos(f, text) or [HERO[f][zlib.crc32(seed.encode()) % len(HERO[f])]])[0]
             return f'<figure class="hph"><img src="{root}{ph}" alt="" width="1200" height="500" decoding="async"><figcaption>写真はイメージです</figcaption></figure>'
     return ""
 
 
 def photo_html(text: str, root: str = "", used=None) -> str:
     """カードの上に置く写真。件名や説明の言葉から分野を決め、その分野の写真を出す（data/photos.json）。"""
-    return photo_fields(tags_for(text)["fields"], root, used)
+    return photo_fields(tags_for(text)["fields"], root, used, text)
 
 
-def photo_fields(fields, root: str = "", used=None) -> str:
+def photo_fields(fields, root: str = "", used=None, text: str = "") -> str:
     """used を渡すと、同じ並びの中で同じ写真をくり返さない（合う写真がもうなければ、写真なし）。"""
     for f in fields:
-        for ph in PHOTOS.get(f, []):
+        for ph in word_photos(f, text) + PHOTOS.get(f, []):
             if used is None or ph not in used:
                 if used is not None:
                     used.add(ph)
