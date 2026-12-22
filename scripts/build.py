@@ -35,112 +35,7 @@ BAD = {"否決", "不同意", "不承認", "不認定", "不採択"}
 
 e = html.escape
 
-CSS = """
-:root{--red:#e60012;--red-d:#c4000f;--purple:#a3000c;--redbg:#fdefed;--ink:#191919;--sub:#6f6f6f;--line:#e6e6e6;--bg:#f5f5f5;--card:#fff;
---grad:linear-gradient(90deg,#e60012 0%,#c4000f 100%);
---ok:#c4000f;--okbg:#fdefed;--ng:#3a3a3a;--ngbg:#ececec;--warn:#7a5a00;--warnbg:#fff8e5}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.85;font-size:16px;letter-spacing:.03em;-webkit-font-smoothing:antialiased}
-a{color:var(--red-d)}
-.wrap{max-width:760px;margin:0 auto;padding:0 18px 64px}
-header.site{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 rgba(0,0,0,.04)}
-header.site .wrap{padding-top:14px;padding-bottom:14px;display:flex;align-items:center;gap:8px}
-.logo{font-weight:700;font-size:17px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;letter-spacing:.06em}
-.logo .cat{width:34px;height:34px;flex:none;object-fit:contain}
-.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tagline{display:none}
-.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-h1,.h1{font-size:26px;line-height:1.5;margin:28px 0 12px;font-weight:700;letter-spacing:.06em}
-h2{font-size:19px;margin:0 0 14px;line-height:1.45;font-weight:700;letter-spacing:.05em;position:relative;padding-top:14px}
-h2::before{content:"";position:absolute;top:0;left:2px;width:34px;height:5px;background:var(--grad);transform:skewX(-30deg);border-radius:1px}
-h2 small{display:none}
-h3{font-size:16px;margin:16px 0 4px}
-section{background:var(--card);border-radius:10px;padding:26px 24px 16px;margin-top:18px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
-p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:1.2em}li{margin-bottom:6px}
-.muted{color:var(--sub);font-size:13px}
-.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}details.older{border-top:1px solid var(--line);padding:12px 0 0}details.fg{border-top:1px solid var(--line);padding:0}details.fg:first-of-type{border-top:1px solid var(--line)}details.fg summary{padding:14px 2px;font-size:16px;display:flex;justify-content:space-between;align-items:center;list-style:none}details.fg summary::-webkit-details-marker{display:none}details.fg summary small{font-weight:500;color:var(--sub);font-size:13px}details.fg summary small::after{content:'＋';margin-left:10px;color:var(--red-d);font-weight:700}details.fg[open] summary small::after{content:'－'}details.fg .item:first-of-type{border-top:1px solid var(--line);padding-top:14px}.fgn{display:flex;align-items:center;gap:12px}.fgn img,.fgn i{width:64px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:var(--bg)}details.fg summary{padding:8px 2px}.hph{margin:0 0 14px}.hph img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:10px}.hph figcaption{font-size:11px;color:var(--sub);text-align:right;margin-top:3px}.fgctl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:0 0 10px}.fgall{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}details.older summary{font-weight:500;color:var(--red-d);font-size:14px}
-.badge{flex:none;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--okbg);color:var(--ok);margin-top:3px;white-space:nowrap;letter-spacing:.04em}
-.badge.ng{background:var(--ngbg);color:var(--ng)}.badge.none{background:#efefef;color:var(--sub)}
-.item .no{font-size:12px;color:var(--sub);display:block}.item .t{display:block;font-weight:500}
-.item a.t{text-decoration:none;color:var(--ink)}.item a.t::after{content:" →";color:var(--red)}
-.item a.t:hover{color:var(--red-d)}
-.ai{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:16px}
-.toggle{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px;gap:2px;margin:14px 0 4px}
-.toggle button{border:0;background:transparent;padding:8px 20px;border-radius:99px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;letter-spacing:.05em}
-.toggle button[aria-pressed=true]{background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(230,0,18,.25)}
-.detail{display:none}body.is-detail .detail{display:block}body.is-detail .easy{display:none}rt{display:none}body.kid rt::before{content:attr(data-r)}body.kid rt{display:revert;font-size:.5em;font-weight:500;color:#555}body.kid main{font-size:118%;line-height:2.2}body.kid main h1{line-height:1.9}body.kid .kh,body.kid .detail,body.kid .toggle{display:none!important}body.kid .easy{display:block!important}.kidnote{display:none}body.kid .kidnote{display:block;background:#fff8e1;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}.kidwrap{text-align:center;margin:18px 0}#kidbtn{background:#fff;border:2px solid var(--red);border-radius:999px;font:inherit;font-size:15px;font-weight:700;color:var(--red);padding:10px 28px;cursor:pointer}body.kid #kidbtn{background:var(--red);color:#fff}
-.money{font-weight:700}.formal{font-size:13px;color:var(--sub);margin:0}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:20px}
-.tag{font-size:12px;padding:0 2px 2px;border-bottom:1.5px solid var(--ink);color:var(--ink);font-weight:500;margin-right:6px}
-.steps{display:flex;margin:4px 0 6px}
-.step{flex:1;text-align:center;font-size:12px;color:var(--sub);position:relative;padding-top:24px}
-.step::before{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#d9d9d9;z-index:1}
-.step::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:2px;background:#d9d9d9}
-.step:last-child::after{display:none}
-.step.done{color:var(--ink);font-weight:700}.step.done::before{background:var(--red)}.step.done::after{background:var(--red)}
-details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:700}
-footer{font-size:12px;color:var(--sub);margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
-.fnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 20px;margin:8px 0 20px}.fnav b{display:block;font-size:12px;color:var(--sub);margin:10px 0 2px;letter-spacing:.05em}.fnav a{display:block;font-size:14px;color:var(--ink,#222);text-decoration:none;padding:7px 0}.fnav a:hover{color:var(--red)}.cqa{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0}.cqa p{margin:4px 0}.cqa b{display:inline-block;font-size:12px;color:#fff;background:var(--sub);border-radius:6px;padding:0 8px;margin-right:8px}.cqa .a b{background:var(--red)}.gt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}.gt th,.gt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.gt th{font-size:12px;color:var(--sub)}.fnote{font-size:12px;line-height:1.8;margin:8px 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;justify-content:center}.chip{font:inherit;font-size:12px;padding:5px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer;text-decoration:none}
-.chip.on{background:var(--red);border-color:var(--red);color:#fff}.chip.area{border-style:dashed}
-.search{width:100%;font:inherit;font-size:16px;padding:15px 22px;border:1px solid var(--line);border-radius:99px;background:#fff;margin:6px 0 12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.search:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(230,0,18,.12)}
-.item .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.item .tg span{font-size:11px;color:var(--sub);background:#f2f2f2;border-radius:4px;padding:0 6px}
-.hero{text-align:center;padding:36px 0 10px}
-.hero .kw{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700;margin-bottom:18px}
-.hero .kw span{border-bottom:1.5px solid var(--ink);padding-bottom:1px}
-.hero h1{font-size:clamp(28px,7vw,44px);line-height:1.4;margin:0 0 16px;letter-spacing:.08em}
-.hero p{color:var(--sub);font-size:14px}
-.daily .drow{display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.daily i{display:block;height:10px;background:var(--grad);border-radius:3px}.daily b{text-align:right}
-.more .card b{display:block;font-size:16px}.more .card span{display:block;font-size:13px;color:var(--sub);margin-top:4px}.pc{display:inline-block;margin-left:10px;font-size:13px;color:#555}.pcnote{font-size:12px}.up{background:#fff;border-radius:10px;padding:12px 16px;margin:10px 0;box-shadow:0 2px 14px rgba(0,0,0,.04)}.up h3{margin:0 0 6px;font-size:16px}.up summary{font-size:13px;color:#555;cursor:pointer}
-.author{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:20px}.author img{width:160px;height:160px;border-radius:50%;object-fit:cover;flex:none}.author h1{margin:0 0 6px}.author .name{font-size:22px;font-weight:700;margin:0 0 8px}.author .name small{font-size:12px;font-weight:400;color:var(--sub);margin-left:8px}
-.prof th{width:6.5em;color:var(--sub);font-weight:500;vertical-align:top}.tl{list-style:none;padding:0;margin:0;border-left:3px solid var(--red);padding-left:14px}.tl li{margin:0 0 12px}.tl b{display:block;font-size:13px;color:var(--red)}.tl span{font-size:15px}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:10px 6px;border-bottom:1px solid #eee;text-align:left}.tbl .nw{white-space:nowrap}@media(max-width:379px){.tbl .nw{white-space:normal}}.tbl td.num,.tbl th:last-child{text-align:right;white-space:nowrap;font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 8px}
-.stat{background:#fff;border-radius:10px;padding:16px 8px;text-align:center;box-shadow:0 2px 14px rgba(0,0,0,.04)}
-.stat b{display:block;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:.02em}.stat b small{font-size:13px;margin-left:2px;color:var(--ink);-webkit-text-fill-color:var(--ink)}
-.stat span{font-size:12px;color:var(--sub)}
-.ba{display:grid;gap:8px;margin:14px 0 4px}
-.ba .from{background:#fff;border:1px dashed #cfcfcf;border-radius:10px;padding:12px 14px;color:var(--sub);font-size:13px}
-.ba .from b,.ba .to b{display:block;font-size:11px;letter-spacing:.1em;margin-bottom:2px}
-.ba .arrow{text-align:center;font-size:15px;font-weight:700;letter-spacing:.1em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ba .to{background:#fff;border-radius:10px;padding:12px 14px;font-weight:700;font-size:17px;box-shadow:0 0 0 2px rgba(230,0,18,.18)}
-.ba .to b{color:var(--red-d)}
-.role{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.role div{background:var(--bg);border-radius:8px;padding:10px;font-size:12px;text-align:center}.role div b{display:block;font-size:14px}
-.glance{display:grid;gap:8px;margin:14px 0}.glance div{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
-.glance span{display:block;font-size:11px;color:var(--sub);letter-spacing:.1em}.glance b{font-size:16px}
-.cards{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
-@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}.card.pc4{display:none}@media(min-width:640px){.card.pc4{display:block}}.cards.more{grid-template-columns:1fr 1fr;gap:10px}.cards.more .card{padding:14px 12px}.cards.more .card span{font-size:12px;line-height:1.6}
-.card{display:block;background:#fff;border-radius:10px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-top:4px solid transparent;border-image:var(--grad) 1;border-image-slice:1 0 0 0}
-.nowbar{display:block;background:#fff;border-radius:10px;padding:12px 16px;margin:14px 0;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.05);border-left:5px solid var(--red)}.nowbar b{display:block;color:var(--red-d);font-size:13px}.nowbar span{display:block;font-weight:500;line-height:1.6}.card .cph{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:12/5;object-fit:cover;margin:-16px -16px 14px;border-radius:0}.card .no{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}.card .h{font-weight:700;line-height:1.6}.card .amt{display:block;margin-top:8px;font-weight:700;color:var(--red-d)}
-.fbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 10px}@media(min-width:640px){.fbtns{grid-template-columns:repeat(3,1fr)}}
-.fbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;color:var(--ink)}
-.fbtn::before{content:"";display:inline-block;width:12px;height:4px;margin-right:8px;vertical-align:middle;background:var(--grad);transform:skewX(-30deg)}.fbtn.on::before{background:#fff}.fbtn.on{background:var(--red);border-color:var(--red);color:#fff}
-.onlybox{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0 0;cursor:pointer}.onlybox input{width:18px;height:18px;accent-color:var(--red)}
-body.onlysm .nosm{display:none}
-.bac{padding:16px 0 10px;border-top:1px solid var(--line)}.bac h3{margin:0 0 6px;font-size:17px}.bac h3 small{display:block;font-size:12.5px;font-weight:500;color:var(--sub);line-height:1.5}
-.byr{display:grid;grid-template-columns:4.9em 1fr 9.2em;gap:8px;align-items:center;font-size:14px;padding:3px 0;line-height:1.6}.byr>span{color:var(--sub);white-space:nowrap}.byr i{display:block;height:12px;background:#f0f1f2}.byr em{display:block;height:100%;background:var(--red)}.byr b{min-width:8.6em;text-align:right;white-space:nowrap}
-.bar{height:6px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--grad)}
-.terms dt{font-weight:700;margin-top:14px}.terms dt small{font-weight:400;color:var(--sub);margin-left:6px}.terms dd{margin:2px 0 0}
-.terms dd.src{font-size:12px;color:var(--sub)}
-.pn{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px}.pn a{text-decoration:none}
-nav.bn{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -1px 0 rgba(0,0,0,.06);display:flex;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
-nav.bn a{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;padding:16px 0 14px;line-height:1.2;position:relative;letter-spacing:.08em}nav.bn a::before{content:"";position:absolute;top:6px;left:50%;width:18px;height:3px;margin-left:-9px;background:var(--grad);transform:skewX(-30deg)}
-
-body{padding-bottom:60px}.hn{display:none}@media(min-width:900px){nav.bn{display:none}body{padding-bottom:0}.hn{display:flex;gap:22px;margin-left:auto}.hn a{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:.06em}.hn a:hover{color:var(--red-d)}}
-.minicat{position:absolute;right:16px;top:12px;width:44px;height:auto}
-.footcat{display:block;width:40px;height:auto;margin:0 auto 12px;opacity:.85}
-.san{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;padding:18px 20px 12px}
-.san .sanh{display:flex;align-items:center;gap:8px;padding-top:0}.san .sanh::before{display:none}.san .sanh .cat{width:30px;height:30px;object-fit:contain}
-.san ol{list-style:none;margin:0;padding:0}.san li{padding:8px 0;border-top:1px solid var(--line);margin:0}.san li:first-child{border-top:0}
-.san li span{display:block;font-size:11px;color:var(--red-d);font-weight:700;letter-spacing:.1em}
-.gacha{text-align:center}.gacha h2::before{left:50%;margin-left:-17px}
-.gres{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border-radius:10px;padding:14px 16px;margin:10px 0 14px;min-height:72px}
-.gres .gcat{width:44px;height:44px;flex:none;object-fit:contain}.gres .badge{margin:0 6px 0 0}.gres .no{display:inline;font-size:12px;color:var(--sub)}
-.gres .gh{display:block;font-weight:700;color:var(--ink);text-decoration:none;margin-top:4px;line-height:1.6}.gres .gh::after{content:" →";color:var(--red)}
-.gbtn{font:inherit;font-weight:700;font-size:15px;color:#fff;background:var(--red);border:0;border-radius:99px;padding:12px 32px;cursor:pointer;letter-spacing:.08em;box-shadow:0 4px 14px rgba(230,0,18,.25)}
-.gbtn:active{transform:scale(.97)}.pop{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.92);opacity:.3}100%{transform:scale(1);opacity:1}}
-"""
+CSS = (Path(__file__).resolve().parent / "style.css").read_text(encoding="utf-8")  # 見た目の指定
 
 CAT_SVG = '<img class="cat" src="{root}cat-face-sm.png" alt="">'  # {root} はページの深さに合わせて置き換える
 
@@ -318,7 +213,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
 {meta}
 <link rel="icon" href="{root}favicon.png" type="image/png"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>{CSS}</style>{GC_TAG if GC_CODE else ''}</head><body>
 <script>try{{if(localStorage.getItem('kid')==='1')document.body.classList.add('kid')}}catch(e){{}}</script>
 <header class="site"><div class="wrap"><a class="logo" href="{root}index.html">{CAT_SVG.replace("{root}", root)}<span>猫でもわかる</span>平塚市議会</a><span class="tagline">HIRATSUKA CITY COUNCIL, MADE EASY</span><nav class="hn" aria-label="メニュー"><a href="{root}index.html">ホーム</a><a href="{root}index.html#find">探す</a><a href="{root}index.html#sessions">定例会</a><a href="{root}yogo.html">用語</a></nav></div></header>
@@ -410,6 +305,19 @@ def members_match(vf: dict) -> bool:
     return True
 
 
+def seats_html(vf: dict, v: dict, only: str = "") -> str:
+    """賛否を1人1マスで並べた図。赤＝賛成、黒＝反対、白＝欠席・退席など。人数の内わけは議会だよりの記載のまま。"""
+    out = ""
+    for g in vf["groups"]:
+        if g["abbr"] not in v or (only and g["abbr"] != only):
+            continue
+        cells = ""
+        for k, n in v[g["abbr"]].items():
+            cells += f'<i{dict(賛成="", 反対=" class=n").get(k, " class=x")}></i>' * (g["count"] if n is None else n)
+        out += f"<span>{cells}</span>"
+    return f'<span class="seats" aria-hidden="true">{out}</span>'
+
+
 def render_votes(s: dict, it: dict) -> str:
     vf, v = votes_for(s["key"], it["id"])
     if not v:
@@ -423,10 +331,11 @@ def render_votes(s: dict, it: dict) -> str:
         cls = "ng" if "反対" in v[g["abbr"]] else ""
         mem = ("、".join(members_of(g)) if show_members else "") if not g.get("independent") else "無所属"
         label = f'{e(g["name"])}（{g["count"]}名）' if not g.get("independent") else e(g["name"])
-        rows += f'<div class="item"><span class="badge {cls}">{e(word)}</span><div><span class="t">{label}</span><span class="no">{e(mem)}</span></div></div>'
+        rows += f'<div class="vrow"><b>{label}</b>{seats_html(vf, v, g["abbr"])}<span class="w {cls}">{e(word)}</span><span class="no">{e(mem)}</span></div>'
     mu = (MEMBERS or {}).get("updated") or ""
     src = vf["source"]
-    return f"""<section>{h2('会派ごとの賛否', 'Votes')}<p><b>{e(vote_headline(vf, v, it['result']))}</b></p>{rows}
+    return f"""<section>{h2('会派ごとの賛否', 'Votes')}<p class="vhead">{e(vote_headline(vf, v, it['result']))}</p>
+<ul class="maplg"><li><span class="seats"><i></i></span><span>賛成</span></li><li><span class="seats"><i class="n"></i></span><span>反対</span></li><li><span class="seats"><i class="x"></i></span><span>欠席・退席など</span></li></ul>{rows}
 <p class="muted">賛否は「{e(src['title'])}」の審議結果一覧によります。{f"所属議員は市議会の会派構成のページ（{e(mu)}時点）によります。会派の人数は議会だよりの記載と一致していますが、採決のときと違う場合があります。" if show_members else "この定例会のときの会派構成は今と違うため、所属議員の名前は載せていません。"}</p></section>"""
 
 
@@ -514,7 +423,7 @@ def ba_html(it, sm):
     """むずかしい正式名称 → このサイトの見出し（すぐ下のh1）、の順に見せる。"""
     if not sm:
         return f'<p class="formal">正式名称：{e(it["label"])} {e(it["title"])}</p>'
-    return f'<p class="formal" style="margin:8px 0 14px;line-height:1.7"><b style="font-weight:500">市の資料での名前：</b>{e(it["label"])} {e(it["title"])}</p>'
+    return f'<p class="formal"><b>市の資料での名前</b>{e(it["label"])} {e(it["title"])}</p>'
 
 
 def glance_html(s, it, sm):
@@ -535,8 +444,8 @@ def glance_html(s, it, sm):
     elif len(amts) == 1:
         pc = per_capita(amts[0])
         rows.append(("お金", amts[0] + (f"（市民1人あたり {pc}）" if pc else "")))
-    lis = "".join(f'<li><span>{e(a)}</span>{e(b)}</li>' for a, b in rows)
-    return f'<section class="san"><h2 class="sanh">{CAT_SVG.replace("{root}", "../")}<span>約3行まとめ</span></h2><ol>{lis}</ol></section>'
+    lis = "".join(f'<li><span>{e(a)}</span><span>{e(b)}</span>{seats_html(vf, v) if v and a == "結果" else ""}</li>' for a, b in rows)
+    return f'<section class="san"><img class="perch" src="../cat-sit-sm.png" alt=""><h2 class="sanh">約3行まとめ</h2><ol>{lis}</ol></section>'
 
 
 def terms_html(it, sm):
@@ -608,7 +517,7 @@ def also_read_html(u: str) -> str:
     if not picked:
         return ""
     cards = "".join(f'<a class="card" href="../{e(d["u"])}"><span class="no">{e(why[d["u"]])}</span><span class="h">{e(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
-    return f'<section>{h2("あわせて読みたい", "Related")}<div class="cards">{cards}</div><p style="margin-top:12px"><a href="../index.html">ほかに決まったことを見る →</a></p></section>'
+    return f'<section>{h2("あわせて読みたい", "Related")}<div class="cards also">{cards}</div><p style="margin-top:12px"><a href="../index.html">ほかに決まったことを見る</a></p></section>'
 
 
 def auto_faq(s: dict, it: dict, sm_: dict) -> list:
@@ -643,7 +552,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     pts = ""
     for i, p in enumerate(sm_.get("points", []), 1):
         pc = per_capita(p.get("amount", ""))
-        amt = (f'<p>予算：<span class="money">{e(p["amount"])}</span>' + (f'<span class="pc">市民1人あたり {pc}</span>' if pc else '') + '</p>') if p.get("amount") else ""
+        amt = (f'<p>{"" if not p["amount"][:1].isdigit() else "決算額：" if it["kind"] == "認" else "予算："}<span class="money">{e(p["amount"])}</span>' + (f'<span class="pc">市民1人あたり {pc}</span>' if pc else '') + '</p>') if p.get("amount") else ""
         det = f'<p class="detail">{e(p["detail"])}</p>' if p.get("detail") else ""
         pts += f'<h3>{i}. {e(p["title"])}</h3><p class="easy">{e(p["easy"])}</p>{det}{amt}'
     calc = "".join(f"<p>{e(x)}</p>" for x in sm_.get("numbers", []))
@@ -666,10 +575,10 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
         explain = '<div class="ai">この議案のわかりやすい説明はまだありません。件名と賛否、討論だけを載せています。</div>'
     body = f"""
 <div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span><span class="tag">{e(KIND_LABEL.get(it['kind'], it['kind']))}</span>{tags}</div>
-<h1 class="easy" style="margin-top:10px">{e(headline)}</h1><p class="detail h1" style="margin-top:10px">{e(sm_.get('headline_detail') or headline)}</p>
+<h1 class="easy">{e(headline)}</h1><p class="detail h1">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
-{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {glance_html(s, it, sm)}
+{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {explain}
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
 {f'<section class="kh">{h2('数字で見ると','In numbers')}{calc}</section>' if calc else ''}
@@ -786,16 +695,13 @@ def build_search_index(sessions: list[dict]) -> list[dict]:
 
 
 GACHA_JS = """<script>
-(function(){var b=document.getElementById('gbtn'),r=document.getElementById('gres');if(!b)return;var data=null;
-function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function show(){var pool=data.filter(function(d){return d.h});var d=pool[Math.floor(Math.random()*pool.length)];
- var cls=/否決|不採択|不同意|不承認|不認定/.test(d.r)?'ng':'';
- r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop');
- r.innerHTML='<img src="cat-face-sm.png" alt="" class="gcat"><div><span class="badge '+cls+'">'+esc(d.r||'報告')+'</span><span class="no">'+esc(d.s+' '+d.l)+'</span><a class="gh" href="'+esc(d.u)+'">'+esc(d.h)+'</a></div>';
- b.textContent='もう一度、猫に選んでもらう'}
-b.addEventListener('click',function(){if(data){show();return}b.disabled=true;
- fetch('search.json').then(function(x){return x.json()}).then(function(j){data=j;b.disabled=false;show()})});
-})();
+(function(){var b=document.getElementById('gbtn'),r=document.getElementById('tr');if(!b||!r)return;var data=null,last=-1;
+function el(x){return document.getElementById(x)}
+function show(){var pool=data.filter(function(d){return d.h&&d.h.length<=40&&d.t.length>14}),n;do{n=Math.floor(Math.random()*pool.length)}while(n===last&&pool.length>1);last=n;var d=pool[n];
+ el('tr-o').textContent=d.l+'　'+d.t;var p=el('tr-p');p.textContent=d.h;p.href=d.u;
+ var g=document.createElement('span');g.className='badge'+(/否決|不採択|不同意|不承認|不認定/.test(d.r)?' ng':d.r?'':' none');g.textContent=d.r||'報告';el('tr-b').replaceChildren(g);
+ el('tr-m').textContent=d.s+(d.v?'　'+d.v:'');r.classList.remove('turn');void r.offsetWidth;r.classList.add('turn')}
+b.addEventListener('click',function(){if(data){show();return}b.disabled=true;fetch('search.json').then(function(x){return x.json()}).then(function(j){data=j;b.disabled=false;show()}).catch(function(){b.disabled=false})})})();
 </script>"""
 
 SEARCH_JS = """<script>
@@ -804,31 +710,31 @@ var oq=document.getElementById('onlyq'),box=document.getElementById('q'),list=do
 if(!box)return;var data=[],on=null;
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var q=box.value.trim(),hits=[];
- if(!q&&!on){list.innerHTML='';document.getElementById('latest').style.display='';return}
- document.getElementById('latest').style.display='none';
+ document.body.classList.toggle('srch',!!(q||on));
+ if(!q&&!on){list.innerHTML='';return}
  data.forEach(function(d){var txt=[d.s,d.l,d.t,d.h,d.v,d.f.join(' '),d.a.join(' ')].join(' ');
   if(q&&q.split(/\\s+/).some(function(w){return txt.indexOf(w)<0}))return;
   if(on&&d.f.indexOf(on)<0&&d.a.indexOf(on)<0)return;if(oq&&oq.checked&&!d.h)return;hits.push(d)});
- list.innerHTML='<section><h2>'+hits.length+'件</h2>'+hits.slice(0,200).map(function(d){
+ list.innerHTML='<section><h2>'+(q?'「'+esc(q)+'」':'')+(on?esc(on):'')+'：'+hits.length+'件</h2><p><button type="button" class="fgall" id="sclr">探すのをやめて戻る</button></p>'+(hits.length?'':'<p>見つかりませんでした。「保育園」を「保育」にするなど、短い言葉で試してください。</p>')+hits.slice(0,200).map(function(d){
   var cls=/否決|不採択|不同意|不承認|不認定/.test(d.r)?'ng':'';
-  return '<div class="item"><span class="badge '+cls+'">'+esc(d.r||'報告')+'</span><div><span class="no">'+esc(d.s+' '+d.l)+'</span><a class="t" href="'+esc(d.u)+'">'+esc(d.h||d.t)+'</a>'+(d.v?'<span class="no">'+esc(d.v)+'</span>':'')+'</div></div>'}).join('')+'</section>'}
+  return '<div class="item"><span class="badge '+cls+'">'+esc(d.r||'報告')+'</span><div><span class="no">'+esc(d.s+' '+d.l)+'</span><a class="t" href="'+esc(d.u)+'">'+esc(d.h||d.t)+'</a>'+(d.v?'<span class="no">'+esc(d.v)+'</span>':'')+'</div></div>'}).join('')+'</section>';
+ document.getElementById('sclr').onclick=function(){box.value='';on=null;chips.forEach(function(x){x.classList.remove('on')});draw();window.scrollTo(0,0)}}
 fetch('search.json').then(function(r){return r.json()}).then(function(j){data=j;draw()});
-box.addEventListener('input',draw);if(oq)oq.addEventListener('change',draw);
-chips.forEach(function(c){c.addEventListener('click',function(){on=(on===c.dataset.f)?null:c.dataset.f;chips.forEach(function(x){x.classList.toggle('on',x.dataset.f===on)});draw()})});
+box.addEventListener('input',draw);box.addEventListener('keydown',function(e){if(e.key==='Enter')box.blur()});if(oq)oq.addEventListener('change',draw);
+chips.forEach(function(c){c.addEventListener('click',function(){on=(on===c.dataset.f)?null:c.dataset.f;chips.forEach(function(x){x.classList.toggle('on',x.dataset.f===on)});draw();if(on)list.scrollIntoView()})});
 })();
 </script>"""
 
 
 def render_index(sessions: list[dict], last_checked: str) -> str:
     rows = ""
-    for k, s in enumerate(sessions):
-        if k == 4 and len(sessions) > 5:
-            rows += f'<details class="older"><summary>それより前の定例会（{len(sessions) - 4}回）</summary>'
-        n = sum(1 for i in s["items"] if summary_path(s["key"], i["id"]).exists())
-        pct = int(n * 100 / max(1, len(s["items"])))
-        rows += f'<div class="item"><div style="flex:1"><a href="s/{e(s["key"])}.html"><b>{e(s["name"])}</b></a><span class="no">全{len(s["items"])}件・説明あり{n}件</span><div class="bar"><i style="width:{pct}%"></i></div></div></div>'
-    if len(sessions) > 5:
-        rows += "</details>"
+    for s in sessions:  # 1件1マス。黒＝反対があった、灰＝全会一致、白＝採決なし・記載なし
+        kinds = []
+        for i in s["items"]:
+            v = votes_for(s["key"], i["id"])[1]
+            kinds.append(2 if not v else 0 if any("反対" in x for x in v.values()) else 1)
+        cells = "".join(f'<i class="sq{" a" if k == 0 else " r" if k == 2 else ""}"></i>' for k in sorted(kinds))
+        rows += f'<a class="maprow" href="s/{e(s["key"])}.html" aria-label="{e(s["name"])}　{len(kinds)}件、反対があったもの{kinds.count(0)}件"><span class="mapname">{e(s["name"].replace("定例会", ""))}</span><span class="mapsq">{cells}</span><span class="mapn">{len(kinds)}件</span></a>'
     cards = ""
     used_ph = set()
     example = None
@@ -846,28 +752,30 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
             if example is None or (amt and not first_amount(example[1])):
                 example = (it, sm)
             if shown < 4:
-                cards += f'<a class="card{" pc4" if shown == 3 else ""}" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
+                cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
                 shown += 1
-        more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る →</a></p>'
-    ex = ""
-    if example:
-        it, sm = example
-        ex = f'''<section style="position:relative"><img class="minicat" src="cat-body-sm.png" alt="">{h2('このサイトがやっていること', 'What we do')}
-<p>市の資料は、正式な名前や専門の言葉で書かれています。それを、何が決まったのかが一目でわかる言葉に直しています。</p>
-<div class="ba"><div class="from"><b>市の資料では</b>{e(it["label"])} {e(it["title"])}</div><div class="arrow">▼</div><div class="to"><b>このサイトでは</b>{e(sm["headline"])}</div></div>
-<div class="role"><div><b>何が決まった</b>ふだんの言葉で</div><div><b>だれが賛成した</b>全会派を同じ形で</div><div><b>元の資料</b>必ずリンク</div></div></section>'''
+        more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る</a></p>'
+    # いちばん上で見せる例：正式な名前が長く、直した見出しが短いもの
+    hero = ""
+    pool = [(it, sm) for it in (sessions[0]["items"] if sessions else []) if (sm := load_json(summary_path(sessions[0]["key"], it["id"]))) and len(sm["headline"]) <= 34 and it["kind"] == "議案"]
+    if pool:
+        it, sm = max(pool, key=lambda x: len(x[0]["title"]) - len(x[1]["headline"]))
+        s = sessions[0]
+        vf, v = votes_for(s["key"], it["id"])
+        hero = f'''<div class="tr" id="tr"><p class="trk">市の資料では</p><p class="tro" id="tr-o">{e(it["label"])}　{e(it["title"])}</p>
+<p class="trk">このサイトでは</p><a class="trp" id="tr-p" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{e(sm["headline"])}</a>
+<div class="trr"><span id="tr-b">{badge(it["result"])}</span><span id="tr-m">{e(s["name"])}{"　" + e(vote_summary(vf, v)) if v else ""}</span></div>
+<button type="button" id="gbtn" class="gbtn">猫に別の議案を選んでもらう</button></div>'''
     idx = build_search_index(sessions)
     fields = [f for f in __import__("tags").FIELDS if any(f in d["f"] for d in idx)]
     areas = sorted({a for d in idx for a in d["a"]})
-    chips = "".join(f'<button type="button" class="fbtn" data-f="{e(f)}">{e(f)}</button>' for f in fields)
+    chips = "".join(f'<button type="button" class="fbtn" data-f="{e(f)}">' + (f'<img src="{THUMB[f]}" alt="" width="1200" height="500" loading="lazy" decoding="async">' if f in THUMB else "<i></i>") + f'<span>{e(f)}</span></button>' for f in fields)
     cnt = {a: sum(1 for d in idx if a in d["a"]) for a in areas}
     top_areas = sorted(areas, key=lambda a: -cnt[a])[:8]
     achips = "".join(f'<a class="chip area" href="area/{e(a)}.html">{e(a)}</a>' for a in top_areas) + '<a class="chip area" href="area/index.html">地区・地名の一覧</a><a class="chip area" href="t/index.html">テーマの一覧</a>'
     total = sum(len(x["items"]) for x in sessions)
     explained = sum(1 for x in sessions for i in x["items"] if summary_path(x["key"], i["id"]).exists())
     un_, ag_ = unanimity(sessions)
-    stat3 = (f'<a class="stat" href="suji.html" style="text-decoration:none"><b class="grad">{un_ / (un_ + ag_) * 100:.0f}<small>%</small></b><span>全会一致</span></a>' if explained == total and un_ + ag_
-             else f'<div class="stat"><b class="grad">{explained}<small>件</small></b><span>説明ページ</span></div>')
     gf = gikai_facts(sessions); up = gf["up"]
     nxt = f'次は<a href="kore.html">{e(up["name"])}</a>（{e(up.get("kaiki",""))}）です。' if up and up.get("kaiki") else ""
     about_sec = f"""<section>{h2('平塚市議会とは', 'About')}
@@ -880,32 +788,29 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     upc = ""
     if up:
         picks = [x for x in upcoming_items(up) if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
-        ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_ph)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
-        upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。{(f'市の発表では、報告{up["counts"]["hokoku"]}件・議案{up["counts"]["gian"]}件が出される予定です。') if up.get("counts") else ''}</p><div class="cards">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る →</a></p></section>"""
+        used_up = set()
+        ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_up)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
+        upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。{(f'市の発表では、報告{up["counts"]["hokoku"]}件・議案{up["counts"]["gian"]}件が出される予定です。') if up.get("counts") else ''}</p><div class="cards two">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る</a></p></section>"""
     st = up_state(up)
     now_bar = ""
     if st.get("in"):
-        now_bar = f'<a class="nowbar" href="kore.html"><b>いま開かれています</b><span>{e(up["name"])}（{e(st["last"])}に採決）。日程と、出されている議案を見る →</span></a>'
+        now_bar = f'<a class="nowbar" href="kore.html"><b>いま開かれています</b><span>{e(re.sub(r"^.*年", "", up["name"]))}は{e(st["last"])}に採決</span></a>'
     elif st.get("before"):
-        now_bar = f'<a class="nowbar" href="kore.html"><b>もうすぐ始まります</b><span>{e(up["name"])}（{e(st["first"])}から）。日程と、出される予定の議案を見る →</span></a>'
-    body = f"""{now_bar}<div class="hero"><div class="kw"><span>予算</span><span>条例</span><span>請願</span><span>会派ごとの賛否</span></div>
-<h1><span class="grad">猫でもわかる</span><br>平塚市議会</h1>
-<p>議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p></div>
-<div class="stats"><div class="stat"><b class="grad">{len(sessions)}<small>回</small></b><span>定例会</span></div><div class="stat"><b class="grad">{total}<small>件</small></b><span>議決・報告</span></div>{stat3}</div>
-{f'<section>{h2('最近決まったこと','Latest')}<div class="cards">{cards}</div>{more}</section>' if cards else ''}
-{upc}
-<section id="find">{h2('自分に関係あることを探す', 'Find')}<p class="muted">住んでいる地区や、気になる分野をえらんでください。</p><div class="chips" style="justify-content:flex-start">{achips}</div><div class="fbtns">{chips}</div>
-<input id="q" class="search" type="search" placeholder="キーワードで探す（例：保育、補聴器、公民館）" aria-label="キーワードで探す">
-<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
-<div id="results"></div>
-<section id="gacha" class="gacha">{h2('猫がえらんだ議案', 'Random')}
-<p class="muted">どれから読めばいいか分からない人へ。これまでの議案から、猫が1件えらびます。</p>
-<div id="gres" class="gres"><img src="cat-face-sm.png" alt="" class="gcat"><span class="muted">猫はまだ、えらんでいません</span></div>
-<button type="button" id="gbtn" class="gbtn">猫に選んでもらう</button></section>
+        now_bar = f'<a class="nowbar" href="kore.html"><b>もうすぐ始まります</b><span>{e(re.sub(r"^.*年", "", up["name"]))}は{e(st["first"])}から</span></a>'
+    body = f"""{now_bar}<div class="hero"><div class="htop"><h1><span class="grad">猫でもわかる</span><wbr>平塚市議会</h1>
+<p class="lead">議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p><img class="hcat" src="cat-body-sm.png" alt="" width="256" height="400">
+<div class="sbox" id="find"><label for="q">決まったことを探す</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="例：公民館、保育、補聴器" autocomplete="off"><a href="#fields">地区や分野からも探せます</a></div></div>
+{hero}</div>
+<div id="results" aria-live="polite"></div>
 <div id="latest">
+{f'<section>{h2('最近決まったこと','Latest')}<div class="cards lead">{cards}</div>{more}</section>' if cards else ''}
+<section id="fields">{h2('地区や分野から探す', 'Find')}<h3>住んでいる地区</h3><div class="chips">{achips}</div>
+<h3>気になる分野</h3><div class="fbtns">{chips}</div>
+<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
+{upc}
+<section id="sessions">{h2('これまでの' + str(total) + '件', 'Sessions')}<p>{len(sessions)}回の定例会で扱われた{total}件を、1件1マスで並べました。賛否が議会だよりに載っている{un_ + ag_}件のうち、{un_}件は全会一致、<a href="wareta.html">{ag_}件は反対がありました</a>。</p>
+<ul class="maplg"><li><i class="sq a"></i><span>反対があった</span></li><li><i class="sq"></i><span>全会一致</span></li><li><i class="sq r"></i><span>採決なし・記載なし</span></li></ul>{rows or '<p>まだデータがありません。</p>'}</section>
 {about_sec}
-{ex}
-<section id="sessions">{h2('定例会ごとの一覧','Sessions')}{rows or '<p>まだデータがありません。</p>'}</section>
 <section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="shikumi.html"><b>議会のしくみ</b><span>定例会の流れ、委員会、議案の決まり方</span></a><a class="card" href="nendo/index.html"><b>年度ごとのまとめ</b><span>その年度の予算・新しい条例・請願</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
 </div>
 <p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}{GACHA_JS}"""
