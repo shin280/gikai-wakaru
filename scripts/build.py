@@ -335,7 +335,7 @@ def render_votes(s: dict, it: dict) -> str:
     mu = (MEMBERS or {}).get("updated") or ""
     src = vf["source"]
     return f"""<section>{h2('会派ごとの賛否', 'Votes')}<p class="vhead">{e(vote_headline(vf, v, it['result']))}</p>
-<ul class="maplg"><li><span class="seats"><i></i></span>賛成</li><li><span class="seats"><i class="n"></i></span>反対</li><li><span class="seats"><i class="x"></i></span>欠席・退席など</li></ul>{rows}
+<ul class="maplg"><li><span class="seats"><i></i></span><span>賛成</span></li><li><span class="seats"><i class="n"></i></span><span>反対</span></li><li><span class="seats"><i class="x"></i></span><span>欠席・退席など</span></li></ul>{rows}
 <p class="muted">賛否は「{e(src['title'])}」の審議結果一覧によります。{f"所属議員は市議会の会派構成のページ（{e(mu)}時点）によります。会派の人数は議会だよりの記載と一致していますが、採決のときと違う場合があります。" if show_members else "この定例会のときの会派構成は今と違うため、所属議員の名前は載せていません。"}</p></section>"""
 
 
@@ -552,7 +552,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     pts = ""
     for i, p in enumerate(sm_.get("points", []), 1):
         pc = per_capita(p.get("amount", ""))
-        amt = (f'<p>予算：<span class="money">{e(p["amount"])}</span>' + (f'<span class="pc">市民1人あたり {pc}</span>' if pc else '') + '</p>') if p.get("amount") else ""
+        amt = (f'<p>{"" if not p["amount"][:1].isdigit() else "決算額：" if it["kind"] == "認" else "予算："}<span class="money">{e(p["amount"])}</span>' + (f'<span class="pc">市民1人あたり {pc}</span>' if pc else '') + '</p>') if p.get("amount") else ""
         det = f'<p class="detail">{e(p["detail"])}</p>' if p.get("detail") else ""
         pts += f'<h3>{i}. {e(p["title"])}</h3><p class="easy">{e(p["easy"])}</p>{det}{amt}'
     calc = "".join(f"<p>{e(x)}</p>" for x in sm_.get("numbers", []))
@@ -787,7 +787,8 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     upc = ""
     if up:
         picks = [x for x in upcoming_items(up) if x.get("easy") and not x["title"].startswith(("専決処分", "報告"))][:2]
-        ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_ph)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
+        used_up = set()
+        ucards = "".join(f'<a class="card" href="kore.html">{photo_html(x["title"] + x["easy"], "", used_up)}<span class="no">{e(up["name"])}</span><span class="h">{e(x["easy"] if len(x["easy"]) <= 70 else x["easy"][:68] + "…")}</span></a>' for x in picks)
         upc = f"""<section>{h2('これから決まること', 'Coming up')}<p>{e(up["name"])}が{e(up.get("kaiki",""))}にひらかれます。{(f'市の発表では、報告{up["counts"]["hokoku"]}件・議案{up["counts"]["gian"]}件が出される予定です。') if up.get("counts") else ''}</p><div class="cards two">{ucards}</div><p style="margin-top:12px"><a href="kore.html">{len(up["items"])}件すべてと日程を見る</a></p></section>"""
     st = up_state(up)
     now_bar = ""
@@ -806,7 +807,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 <div id="results"></div>
 <div id="latest">
 <section id="sessions">{h2('これまでの' + str(total) + '件', 'Sessions')}<p>{len(sessions)}回の定例会で扱われた{total}件を、1件1マスで並べました。賛否が議会だよりに載っている{un_ + ag_}件のうち、{un_}件は全会一致、<a href="wareta.html">{ag_}件は反対がありました</a>。</p>
-<ul class="maplg"><li><i class="sq a"></i>反対があった</li><li><i class="sq"></i>全会一致</li><li><i class="sq r"></i>採決なし・記載なし</li></ul>{rows or '<p>まだデータがありません。</p>'}</section>
+<ul class="maplg"><li><i class="sq a"></i><span>反対があった</span></li><li><i class="sq"></i><span>全会一致</span></li><li><i class="sq r"></i><span>採決なし・記載なし</span></li></ul>{rows or '<p>まだデータがありません。</p>'}</section>
 {about_sec}
 <section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="shikumi.html"><b>議会のしくみ</b><span>定例会の流れ、委員会、議案の決まり方</span></a><a class="card" href="nendo/index.html"><b>年度ごとのまとめ</b><span>その年度の予算・新しい条例・請願</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
 </div>
