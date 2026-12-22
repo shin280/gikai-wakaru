@@ -160,6 +160,16 @@ AUTHOR = {"@type": "Person", "name": "元島しん", "jobTitle": "平塚市議�
           "affiliation": {"@type": "GovernmentOrganization", "name": "平塚市議会"}, "sameAs": ["https://tubehira.jp/", "https://www.youtube.com/channel/UC3cnDK33dOxD3wBxF7PZrJw"]}
 
 
+def item_list(name: str, entries: list) -> dict:
+    """一覧ページ用の構造化データ（ItemList）。entries は (定例会, 議案) の並び。"""
+    els = []
+    for i, (s, it) in enumerate(entries, 1):
+        sm = load_json(summary_path(s["key"], it["id"]))
+        els.append({"@type": "ListItem", "position": i, "name": sm["headline"] if sm else it["title"],
+                    "url": f'{SITE_URL}/b/{s["key"]}-{bill_slug(it["id"])}.html'})
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": name, "numberOfItems": len(els), "itemListElement": els}
+
+
 def crumbs(*items) -> dict:
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": f"{SITE_URL}/{u}"} for i, (n, u) in enumerate([("ホーム", "")] + list(items), 1)]}
@@ -259,10 +269,11 @@ def write_llms(sessions):
 
 ## 定例会
 """
-    head += "".join(f"- [{x['name']}で決まったこと]({SITE_URL}/s/{x['key']}.html)：{len(x['items'])}件\n" for x in sessions)
+    head += "".join(f"- [{x['name']}で決まったこと]({SITE_URL}/s/{x['key']}.html)：{len(x['items'])}件（テキスト版：{SITE_URL}/s/{x['key']}.txt）\n" for x in sessions)
     (OUT / "llms.txt").write_text(head, encoding="utf-8")
     full = [head.split("## 主なページ")[0]]
     for x in sessions:
+        mark = len(full)
         full.append(f"\n## {x['name']}\n出典：{x.get('source', '')}\n")
         for it in x["items"]:
             sm = load_json(summary_path(x["key"], it["id"]))
@@ -274,7 +285,11 @@ def write_llms(sessions):
                 for p in sm.get("points", []):
                     if p.get("easy"):
                         full.append(f"- {p.get('title', '')}：{p['easy']}" + (f"（金額：{p['amount']}）" if p.get("amount") else "") + "\n")
+            if sm and sm.get("why"):
+                full.append(f"- なぜ必要か（市の説明）：{sm['why'] if isinstance(sm['why'], str) else ' '.join(map(str, sm['why']))}\n")
             full.append(f"- くわしく：{url}\n")
+        (OUT / "s").mkdir(parents=True, exist_ok=True)
+        (OUT / "s" / f"{x['key']}.txt").write_text(f"# 平塚市議会 {x['name']}で決まったこと（猫でもわかる平塚市議会）\n\nこのテキストは、平塚市の公開資料をもとにした要約です。引用するときは、各議案のページにある平塚市の公式資料もあわせて示してください。\nページ：{SITE_URL}/s/{x['key']}.html\n" + "".join(full[mark:]), encoding="utf-8")
     (OUT / "llms-full.txt").write_text("".join(full), encoding="utf-8")
 
 
@@ -287,7 +302,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
     root = "../" * depth
     from urllib.parse import quote as _q
     url = f"{SITE_URL}/{_q(path)}"
-    meta = f"""<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">
+    meta = f"""<meta property="og:type" content="{'article' if path.startswith('b/') else 'website'}"><meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc or title)}">
 <meta property="og:url" content="{e(url)}"><meta property="og:image" content="{SITE_URL}/{og}?v={OG_VER}"><meta name="twitter:image" content="{SITE_URL}/{og}?v={OG_VER}">
 <meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{e(url)}">
@@ -729,7 +744,16 @@ def render_session(s: dict) -> str:
     vf = load_json(DATA / "votes" / f"{s['key']}.json")
     dayori = f'<li><a href="{e(vf["source"]["pdf"])}">{e(vf["source"]["title"])}（審議結果・会派ごとの賛否）</a></li>' if vf else ""
     nsm = sum(1 for i in s["items"] if summary_path(s["key"], i["id"]).exists())
+    from collections import Counter
+    rc = Counter((i["result"] or "報告") for i in s["items"])
+    vfl = load_json(DATA / "votes" / f"{s['key']}.json")
+    ag_n = sum(1 for i in s["items"] if (votes_for(s["key"], i["id"])[1] or {}) and vote_summary(*votes_for(s["key"], i["id"])) != "全会一致")
+    hv_n = sum(1 for i in s["items"] if votes_for(s["key"], i["id"])[1])
+    lead = f"平塚市議会の{s['name']}では、議案・報告・請願など{len(s['items'])}件が扱われました。結果の内訳は、" + "、".join(f"{k}{v}件" for k, v in rc.most_common()) + "です。"
+    if vfl and hv_n:
+        lead += f"会派ごとの賛否が「ひらつか議会だより」に載っている{hv_n}件のうち、全会一致は{hv_n - ag_n}件、反対があったものは{ag_n}件でした。"
     body = f"""<h1>{e(s['name'])}で決まったこと</h1>
+<p>{e(lead)}</p>
 <p class="muted">{f"全{len(s['items'])}件すべてに、わかりやすい説明があります。" if nsm == len(s['items']) else f"全{len(s['items'])}件のうち、わかりやすい説明があるのは{nsm}件です。"}</p>
 {'<label class="onlybox"><input type="checkbox" id="only" checked>説明があるものだけ表示</label>' if 0 < nsm < len(s['items']) else ''}
 {groups}
@@ -739,7 +763,7 @@ def render_session(s: dict) -> str:
     ogp.make(OUT / "og" / "s" / f"{s['key']}.png", s["name"] + "で決まったこと", meta)
     desc = f'平塚市議会{s["name"]}で決まったこと（{meta}）。議案・請願ごとに、何が決まったかをわかりやすい言葉で説明しています。'
     return page(f'平塚市議会 {s["name"]}で決まったこと', body, depth=1, desc=desc, path=f"s/{s['key']}.html", og=f"og/s/{s['key']}.png",
-                ld=[crumbs((s["name"], f"s/{s['key']}.html"))])
+                ld=[crumbs((s["name"], f"s/{s['key']}.html")), item_list(f'平塚市議会 {s["name"]}で決まったこと', [(s, i) for i in s["items"]])])
 
 
 def build_search_index(sessions: list[dict]) -> list[dict]:
@@ -1106,7 +1130,7 @@ def render_area(place: str, entries: list, upcoming_hits: list) -> str:
 <p><a href="index.html">ほかの地区・地名を見る</a></p>"""
     return page(f"平塚市{place}で決まったこと（市議会）", body, depth=1, path=f"area/{place}.html",
                 desc=f"平塚市議会で決まったことのうち、「{place}」が出てくる議案・請願{len(entries)}件をわかりやすく。",
-                ld=[crumbs(("地区・地名から探す", "area/index.html"), (place, f"area/{place}.html"))])
+                ld=[crumbs(("地区・地名から探す", "area/index.html"), (place, f"area/{place}.html")), item_list(f"平塚市{place}で決まったこと", entries)])
 
 
 def render_area_index(areas: dict) -> str:
@@ -1168,7 +1192,7 @@ def render_topic(topic: str, entries: list) -> str:
 <p><a href="index.html">ほかのテーマを見る</a>　<a href="../area/index.html">地区・地名から探す</a></p>"""
     return page(f"平塚市の{topic}について市議会で決まったこと", body, depth=1, path=f"t/{topic}.html",
                 desc=f"平塚市議会で決まったことのうち、{topic}に関係する議案・請願{len(entries)}件を、わかりやすい言葉で。会派ごとの賛否と元の資料へのリンクつき。",
-                ld=[crumbs(("テーマから探す", "t/index.html"), (topic, f"t/{topic}.html"))])
+                ld=[crumbs(("テーマから探す", "t/index.html"), (topic, f"t/{topic}.html")), item_list(f"{topic}について平塚市議会で決まったこと", entries)])
 
 
 def render_topic_index(topics: dict) -> str:
@@ -1549,14 +1573,14 @@ def render_suji(sessions) -> str:
 
 
 def render_wareta(sessions) -> str:
-    secs = ""; n = 0
+    secs = ""; n = 0; wl = []
     for s in sessions:
         vf = load_json(DATA / "votes" / f"{s['key']}.json")
         if not vf:
             continue
         its = [it for it in s["items"] if any("反対" in x for x in vf["votes"].get(it["id"], {}).values())]
         if its:
-            n += len(its)
+            n += len(its); wl += [(s, it) for it in its]
             secs += f'<section><h2>{e(s["name"])}<small>{len(its)}件</small></h2>' + "".join(item_row(s, it, "") for it in its) + "</section>"
     body = f"""<h1>賛成と反対に分かれた議案</h1>
 <p class="muted">会派や議員の賛否が分かれた議案・請願を、定例会ごとに新しい順で並べています。全部で{n}件です。どの会派が反対したかは、「ひらつか議会だより」の賛否の表のとおりに、すべての会派を同じ形で載せています。賛成・反対の理由（討論）は、各議案のページで読めます。</p>
@@ -1564,7 +1588,7 @@ def render_wareta(sessions) -> str:
 <p><a href="suji.html">数字で見る平塚市議会</a></p>"""
     return page("賛成と反対に分かれた議案", body, path="wareta.html",
                 desc=f"平塚市議会で、会派や議員の賛否が分かれた議案・請願{n}件の一覧。どの会派が反対したかを、議会だよりの記載のとおりに掲載。",
-                ld=[crumbs(("賛成と反対に分かれた議案", "wareta.html"))],
+                ld=[crumbs(("賛成と反対に分かれた議案", "wareta.html")), item_list("平塚市議会で賛成と反対に分かれた議案", wl)],
                 full_title=f"平塚市議会で賛成と反対に分かれた議案の一覧｜{SITE_NAME}")
 
 
