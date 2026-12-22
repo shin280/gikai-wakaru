@@ -32,7 +32,8 @@
   "file": "ph-kankyo.jpg",
   "source": "Unsplash",
   "url": "https://unsplash.com/photos/aK859Jaekls",
-  "author": "Killari Hotaru"
+  "author": "Killari Hotaru",
+  "hero": false
  },
  {
   "field": "産業・農業",

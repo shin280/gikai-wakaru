@@ -58,7 +58,7 @@ h3{font-size:16px;margin:16px 0 4px}
 section{background:var(--card);border-radius:10px;padding:26px 24px 16px;margin-top:18px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
 p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:1.2em}li{margin-bottom:6px}
 .muted{color:var(--sub);font-size:13px}
-.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}details.older{border-top:1px solid var(--line);padding:12px 0 0}details.fg{border-top:1px solid var(--line);padding:0}details.fg:first-of-type{border-top:1px solid var(--line)}details.fg summary{padding:14px 2px;font-size:16px;display:flex;justify-content:space-between;align-items:center;list-style:none}details.fg summary::-webkit-details-marker{display:none}details.fg summary small{font-weight:500;color:var(--sub);font-size:13px}details.fg summary small::after{content:'＋';margin-left:10px;color:var(--red-d);font-weight:700}details.fg[open] summary small::after{content:'－'}details.fg .item:first-of-type{border-top:1px solid var(--line);padding-top:14px}.fgctl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:0 0 10px}.fgall{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}details.older summary{font-weight:500;color:var(--red-d);font-size:14px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}details.older{border-top:1px solid var(--line);padding:12px 0 0}details.fg{border-top:1px solid var(--line);padding:0}details.fg:first-of-type{border-top:1px solid var(--line)}details.fg summary{padding:14px 2px;font-size:16px;display:flex;justify-content:space-between;align-items:center;list-style:none}details.fg summary::-webkit-details-marker{display:none}details.fg summary small{font-weight:500;color:var(--sub);font-size:13px}details.fg summary small::after{content:'＋';margin-left:10px;color:var(--red-d);font-weight:700}details.fg[open] summary small::after{content:'－'}details.fg .item:first-of-type{border-top:1px solid var(--line);padding-top:14px}.fgn{display:flex;align-items:center;gap:12px}.fgn img,.fgn i{width:64px;height:44px;object-fit:cover;border-radius:6px;flex:none;background:var(--bg)}details.fg summary{padding:8px 2px}.hph{margin:0 0 14px}.hph img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:10px}.hph figcaption{font-size:11px;color:var(--sub);text-align:right;margin-top:3px}.fgctl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:0 0 10px}.fgall{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}details.older summary{font-weight:500;color:var(--red-d);font-size:14px}
 .badge{flex:none;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--okbg);color:var(--ok);margin-top:3px;white-space:nowrap;letter-spacing:.04em}
 .badge.ng{background:var(--ngbg);color:var(--ng)}.badge.none{background:#efefef;color:var(--sub)}
 .item .no{font-size:12px;color:var(--sub);display:block}.item .t{display:block;font-weight:500}
@@ -147,7 +147,7 @@ TOGGLE_JS = """<script>
 function s(d){b.classList.toggle('is-detail',d);E.setAttribute('aria-pressed',!d);D.setAttribute('aria-pressed',d)}
 E.onclick=function(){s(false)};D.onclick=function(){s(true)}})();
 [].forEach.call(document.querySelectorAll('.copyurl'),function(b){b.onclick=function(){var u=b.getAttribute('data-url');function ok(){b.textContent='コピーしました'}if(navigator.clipboard){navigator.clipboard.writeText(u).then(ok,function(){prompt('このリンクをコピーしてください',u)})}else{prompt('このリンクをコピーしてください',u)}}});
-(function(){var k=document.getElementById('kidbtn');if(!k)return;function u(){var on=document.body.classList.contains('kid');var m=document.querySelector('main'),n=document.querySelector('.kidnote');if(on&&!n&&m&&window.KIDNOTE){m.insertAdjacentHTML('afterbegin',KIDNOTE)}k.textContent=on?'小学生モードをやめる':'小学生モード';k.setAttribute('aria-pressed',on)}
+(function(){var k=document.getElementById('kidbtn');if(!k)return;function u(){var on=document.body.classList.contains('kid');var m=document.querySelector('main'),n=document.querySelector('.kidnote');if(on&&!n&&m&&window.KIDNOTE){m.insertAdjacentHTML('afterbegin',KIDNOTE)}if(on){[].forEach.call(document.querySelectorAll('r-b'),function(x){var y=document.createElement('ruby'),t=document.createElement('rt');t.setAttribute('data-r',x.getAttribute('r'));while(x.firstChild)y.appendChild(x.firstChild);y.appendChild(t);x.parentNode.replaceChild(y,x)})}k.textContent=on?'小学生モードをやめる':'小学生モード';k.setAttribute('aria-pressed',on)}
 k.onclick=function(){var on=document.body.classList.toggle('kid');try{localStorage.setItem('kid',on?'1':'0')}catch(e){}u();window.scrollTo(0,0)};u()})();
 (function(){var a=document.querySelectorAll('.fgall');for(var i=0;i<a.length;i++)a[i].onclick=function(){var d=this.closest('section').querySelectorAll('details.fg'),op=this.textContent=='すべて開く';for(var j=0;j<d.length;j++)d[j].open=op;this.textContent=op?'すべて閉じる':'すべて開く'}})();
 (function(){var o=document.getElementById('only');if(!o)return;function f(){document.body.classList.toggle('onlysm',o.checked)}o.onchange=f;f()})();
@@ -534,7 +534,7 @@ def glance_html(s, it, sm):
         pc = per_capita(amts[0])
         rows.append(("お金", amts[0] + (f"（市民1人あたり {pc}）" if pc else "")))
     lis = "".join(f'<li><span>{e(a)}</span>{e(b)}</li>' for a, b in rows)
-    return f'<section class="san"><h2 class="sanh">{CAT_SVG.replace("{root}", "../")}約3行まとめ</h2><ol>{lis}</ol></section>'
+    return f'<section class="san"><h2 class="sanh">{CAT_SVG.replace("{root}", "../")}<span>約3行まとめ</span></h2><ol>{lis}</ol></section>'
 
 
 def terms_html(it, sm):
@@ -666,6 +666,7 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 <div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span><span class="tag">{e(KIND_LABEL.get(it['kind'], it['kind']))}</span>{tags}</div>
 <h1 class="easy" style="margin-top:10px">{e(headline)}</h1><p class="detail h1" style="margin-top:10px">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
+{hero_photo(t["fields"], "../", s["key"] + it["id"])}
 {glance_html(s, it, sm)}
 {explain}
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
@@ -705,11 +706,13 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
     # 同じ見出しの議案がほかにもあるときは、title に定例会と番号を足して区別する
-    full = f'{headline}（{s["name"]}・{it["label"]}）' if headline in DUP_HEADLINES else ""
+    full = f'{headline}（平塚市議会 {s["name"].replace("定例会", "")}・{it["label"]}）' if headline in DUP_HEADLINES else ""
     if len(full) > 64:  # 長すぎるときは、番号と重なる前置き「市民からのお願い（請願）」と「定例会」を title だけ省く
         hl = headline.removeprefix("市民からのお願い（請願）")
-        full = f'{hl}（{s["name"].replace("定例会", "")}・{it["label"]}）'
-    if not full and len(headline) > 48:  # 長い見出しは、サイト名を付けずに title にする（検索結果で途中で切れないように）
+        full = f'{hl}（平塚市議会 {s["name"].replace("定例会", "")}・{it["label"]}）'
+    if not full and len(headline) <= 42:  # 「平塚市 ○○」で探す人に合うよう、サイト名のかわりに議会名と時期を入れる
+        full = f'{headline}｜平塚市議会 {s["name"].replace("定例会", "")}'
+    if not full:  # 長い見出しは、サイト名を付けずに title にする（検索結果で途中で切れないように）
         full = f"{headline}｜平塚市議会"
     body += also_read_html(f"b/{slug}.html")
     return page(headline, body, depth=1, desc=desc, path=f"b/{slug}.html", og=f"og/b/{slug}.png", ld=ld, full_title=full)
@@ -738,7 +741,7 @@ def render_session(s: dict) -> str:
         if len(items) >= 10 and len(byf) >= 3:
             order = [f for f in FIELDS if f in byf] + (["そのほか"] if "そのほか" in byf else [])
             rows = '<p class="fgctl"><span class="muted">分野ごとにまとめています。押すと開きます。</span><button type="button" class="fgall">すべて開く</button></p>' + "".join(
-                f'<details class="fg"><summary>{e(f)}<small>{len(byf[f])}件</small></summary>{"".join(byf[f])}</details>' for f in order)
+                f'<details class="fg"><summary><span class="fgn">{f'<img src="../{PHOTOS[f][0]}" alt="" width="1200" height="500" loading="lazy" decoding="async">' if f in PHOTOS else '<i></i>'}<span>{e(f)}</span></span><small>{len(byf[f])}件</small></summary>{"".join(byf[f])}</details>' for f in order)
         groups += f"<section>{h2(KIND_LABEL.get(kind, kind) + f'（{len(items)}件）', KIND_EN.get(kind, ''))}{rows}</section>"
     pdfs = "".join(f'<li><a href="{e(p["url"])}">{e(p["title"])}</a></li>' for p in s.get("pdfs", []))
     vf = load_json(DATA / "votes" / f"{s['key']}.json")
@@ -755,7 +758,7 @@ def render_session(s: dict) -> str:
     body = f"""<h1>{e(s['name'])}で決まったこと</h1>
 <p>{e(lead)}</p>
 <p class="muted">{f"全{len(s['items'])}件すべてに、わかりやすい説明があります。" if nsm == len(s['items']) else f"全{len(s['items'])}件のうち、わかりやすい説明があるのは{nsm}件です。"}</p>
-{'<label class="onlybox"><input type="checkbox" id="only" checked>説明があるものだけ表示</label>' if 0 < nsm < len(s['items']) else ''}
+{'<label class="onlybox"><input type="checkbox" id="only" checked><span>説明があるものだけ表示</span></label>' if 0 < nsm < len(s['items']) else ''}
 {groups}
 <section>{h2('元の資料','Sources')}<ul><li><a href="{e(s['source'])}">平塚市議会 議決結果のページ</a></li>{pdfs}{dayori}</ul></section>"""
     against = sum(1 for i in s["items"] if (votes_for(s["key"], i["id"])[1] or {}) and vote_summary(*votes_for(s["key"], i["id"])) != "全会一致")
@@ -891,7 +894,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 {upc}
 <section id="find">{h2('自分に関係あることを探す', 'Find')}<p class="muted">住んでいる地区や、気になる分野をえらんでください。</p><div class="chips" style="justify-content:flex-start">{achips}</div><div class="fbtns">{chips}</div>
 <input id="q" class="search" type="search" placeholder="キーワードで探す（例：保育、補聴器、公民館）" aria-label="キーワードで探す">
-<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked>説明があるものだけ</label></section>
+<label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
 <div id="results"></div>
 <section id="gacha" class="gacha">{h2('猫がえらんだ議案', 'Random')}
 <p class="muted">どれから読めばいいか分からない人へ。これまでの議案から、猫が1件えらびます。</p>
@@ -915,7 +918,22 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
                 ld=ld, full_title=f"平塚市議会をわかりやすく｜決まったこと・会派の賛否・日程｜{SITE_NAME}")
 
 
-PHOTOS = {x["field"]: x["file"] for x in (load_json(DATA / "photos.json") or [])}
+PHOTOS: dict = {}
+HERO: dict = {}
+for _x in (load_json(DATA / "photos.json") or []):
+    PHOTOS.setdefault(_x["field"], []).append(_x["file"])
+    if _x.get("hero", True):  # hero=false は、大きく出すと商品名などが目立つ写真
+        HERO.setdefault(_x["field"], []).append(_x["file"])
+
+
+def hero_photo(fields, root: str, seed: str) -> str:
+    """ページの上に置く横長の写真。分野に合う写真から、ページごとに決まった1枚を選ぶ。"""
+    import zlib
+    for f in fields:
+        if f in HERO:
+            ph = HERO[f][zlib.crc32(seed.encode()) % len(HERO[f])]
+            return f'<figure class="hph"><img src="{root}{ph}" alt="" width="1200" height="500" decoding="async"><figcaption>写真はイメージです</figcaption></figure>'
+    return ""
 
 
 def photo_html(text: str, root: str = "", used=None) -> str:
@@ -926,10 +944,11 @@ def photo_html(text: str, root: str = "", used=None) -> str:
 def photo_fields(fields, root: str = "", used=None) -> str:
     """used を渡すと、同じ並びの中で同じ写真をくり返さない（合う写真がもうなければ、写真なし）。"""
     for f in fields:
-        if f in PHOTOS and (used is None or f not in used):
-            if used is not None:
-                used.add(f)
-            return f'<img class="cph" src="{root}{PHOTOS[f]}" alt="" width="1200" height="500" loading="lazy" decoding="async">'
+        for ph in PHOTOS.get(f, []):
+            if used is None or ph not in used:
+                if used is not None:
+                    used.add(ph)
+                return f'<img class="cph" src="{root}{ph}" alt="" width="1200" height="500" loading="lazy" decoding="async">'
     return ""
 
 
@@ -1024,7 +1043,7 @@ def render_about() -> str:
 <p>説明を書くときの決まりと、プログラムはすべて公開しています。<a href="https://github.com/{REPO}">GitHub</a></p></section>
 <section>{h2('間違いを見つけたら', 'Report')}
 <p><a href="https://github.com/{REPO}/issues/new">こちらから報告</a>してください。</p></section>"""
-    return page("このサイトについて", body, path="about.html", desc="猫でもわかる平塚市議会の運営者・しくみ・掲載の決まり", ld=[crumbs(("このサイトについて", "about.html"))])
+    return page("このサイトについて", body, path="about.html", desc="猫でもわかる平塚市議会は、平塚市議会で決まったことを、市の公開資料をもとにやさしい言葉で説明するサイトです。運営者、説明の作り方、載せる決まりを書いています。", ld=[crumbs(("このサイトについて", "about.html"))])
 
 
 def render_reason() -> str:
@@ -1063,7 +1082,7 @@ def render_reason() -> str:
     ld = [crumbs(("このサイトを作った理由", "riyuu.html")),
           {"@context": "https://schema.org", "@type": "Article", "headline": "猫でもわかる平塚市議会を作った理由", "inLanguage": "ja",
            "author": AUTHOR, "image": f"{SITE_URL}/og/index.png", "mainEntityOfPage": f"{SITE_URL}/riyuu.html"}]
-    return page("このサイトを作った理由", body, path="riyuu.html", desc="平塚市議会の議決を、猫でもわかる言葉に直すサイトを作った理由", ld=ld)
+    return page("このサイトを作った理由", body, path="riyuu.html", desc="平塚市議会の議案や予算は、言葉が難しくて読みにくい。それを猫でもわかる言葉に直すサイトを、平塚市議会議員の元島しんが作った理由です。", ld=ld)
 
 
 
@@ -1112,11 +1131,22 @@ def item_row(s: dict, it: dict, prefix: str = "../") -> str:
 # ---- 地区ごとのページ ----
 def area_entries(sessions):
     out = {}
-    for s in reversed(sessions):
+    for s in sessions:
         for it in s["items"]:
             for a in tags_for(item_text(it, load_json(summary_path(s["key"], it["id"]))))["areas"]:
                 out.setdefault(a, []).append((s, it))
     return out
+
+
+def list_lead(what: str, entries: list) -> str:
+    """一覧ページの先頭に置く、件数といちばん新しい議案の結果の文。"""
+    s, it = entries[0]
+    sm = load_json(summary_path(s["key"], it["id"])) or {}
+    vf, v = votes_for(s["key"], it["id"])
+    res = vote_headline(vf, v, it["result"]) if v else (it["result"] or "報告")
+    old = entries[-1][0]["name"]
+    span = f"{old}から{s['name']}までに" if old != s["name"] else f"{s['name']}で"
+    return f"平塚市議会では、{span}、{what}議案や請願など{len(entries)}件が扱われました。いちばん新しいものは、{s['name']}の「{sm.get('headline') or it['title']}」で、結果は「{res}」です。"
 
 
 def render_area(place: str, entries: list, upcoming_hits: list) -> str:
@@ -1124,12 +1154,13 @@ def render_area(place: str, entries: list, upcoming_hits: list) -> str:
     up = ""
     if upcoming_hits:
         up = f'<section>{h2("これから決まること", "Upcoming")}<ul>' + "".join(f'<li>{e(x.get("easy") or x["title"])}</li>' for x in upcoming_hits) + '</ul><p><a href="../kore.html">これから決まること（一覧）</a></p></section>'
-    body = f"""<h1>{e(place)}で決まったこと</h1>
+    body = f"""<h1>平塚市{e(place)}で決まったこと</h1>
+<p>{e(list_lead(f"「{place}」という地名が出てくる", entries))}</p>
 <p class="muted">議案や請願の件名・説明に「{e(place)}」という地名が出てくるものを集めています。地名が書かれていない議案（市全体の予算など）でも、{e(place)}に関係することがあります。</p>
 {up}<section>{h2(f'{len(entries)}件', 'Decided')}{rows}</section>
 <p><a href="index.html">ほかの地区・地名を見る</a></p>"""
     return page(f"平塚市{place}で決まったこと（市議会）", body, depth=1, path=f"area/{place}.html",
-                desc=f"平塚市議会で決まったことのうち、「{place}」が出てくる議案・請願{len(entries)}件をわかりやすく。",
+                desc=list_lead(f"「{place}」という地名が出てくる", entries),
                 ld=[crumbs(("地区・地名から探す", "area/index.html"), (place, f"area/{place}.html")), item_list(f"平塚市{place}で決まったこと", entries)])
 
 
@@ -1176,7 +1207,7 @@ TOPIC_OK: set = set()
 
 def topic_entries(sessions):
     out = {}
-    for s in reversed(sessions):
+    for s in sessions:
         for it in s["items"]:
             for t in topics_in(item_text(it, load_json(summary_path(s["key"], it["id"])))):
                 out.setdefault(t, []).append((s, it))
@@ -1187,11 +1218,13 @@ def render_topic(topic: str, entries: list) -> str:
     rows = "".join(item_row(s, it) for s, it in entries)
     first, last = entries[-1][0]["name"], entries[0][0]["name"]
     body = f"""<h1>{e(topic)}について、平塚市議会で決まったこと</h1>
+{hero_photo([f for x, i in entries for f in tags_for(item_text(i, load_json(summary_path(x["key"], i["id"]))))["fields"]] if not tags_for(topic)["fields"] else tags_for(topic)["fields"], "../", topic)}
+<p>{e(list_lead(f"{topic}に関係する", entries))}</p>
 <p class="muted">議案や請願の件名・説明に「{e(topic)}」に関係する言葉が出てくるものを、新しい順に集めています（{e(first)}から{e(last)}まで）。言葉が一致したものを機械的に集めているので、関係の薄いものが混ざることがあります。</p>
 <section>{h2(f'{len(entries)}件', 'Decided')}{rows}</section>
 <p><a href="index.html">ほかのテーマを見る</a>　<a href="../area/index.html">地区・地名から探す</a></p>"""
     return page(f"平塚市の{topic}について市議会で決まったこと", body, depth=1, path=f"t/{topic}.html",
-                desc=f"平塚市議会で決まったことのうち、{topic}に関係する議案・請願{len(entries)}件を、わかりやすい言葉で。会派ごとの賛否と元の資料へのリンクつき。",
+                desc=list_lead(f"{topic}に関係する", entries),
                 ld=[crumbs(("テーマから探す", "t/index.html"), (topic, f"t/{topic}.html")), item_list(f"{topic}について平塚市議会で決まったこと", entries)])
 
 
@@ -1453,7 +1486,7 @@ def render_author() -> str:
 <p class="muted">プロフィールは、本人の公式サイトに載せている内容をもとにしています。</p></section>"""
     person = {"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {**AUTHOR, "alternateName": "平塚ユーチューバーしん",
               "memberOf": {"@type": "Organization", "name": "しらさぎ・無所属クラブ"}, "birthDate": "1997", "birthPlace": "埼玉県行田市", "alumniOf": "日本電子専門学校", "homeLocation": "神奈川県平塚市"}}
-    return page("作った人（元島しん）", body, path="author.html", desc="猫でもわかる平塚市議会を作った、平塚市議会議員・元島しんのページ",
+    return page("作った人（元島しん）", body, path="author.html", desc="猫でもわかる平塚市議会を作った元島しん（平塚市議会議員）のページです。本人のサイトやYouTubeへのリンクと、このサイトとの関わりを書いています。",
                 ld=[crumbs(("作った人", "author.html")), person])
 
 
@@ -1819,6 +1852,11 @@ def main():
     PAGES.remove("404.html")
     from urllib.parse import quote as _q
     lm = lastmods(sessions)
+    for d_, grp in (("t", topics), ("area", areas)):
+        for k_, ents in grp.items():
+            ds = [lm[u] for u in (f'b/{x["key"]}-{bill_slug(i["id"])}.html' for x, i in ents) if u in lm]
+            if ds:
+                lm[f"{d_}/{k_}.html"] = max(ds)
     urls = "".join(f"<url><loc>{SITE_URL}/{_q(u)}</loc>" + (f"<lastmod>{lm[u]}</lastmod>" if u in lm else "") + "</url>" for u in PAGES)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
     bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot"]
