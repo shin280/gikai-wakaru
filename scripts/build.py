@@ -369,7 +369,22 @@ def item_text(it: dict, sm: dict | None) -> str:
     if sm:
         parts += [sm.get("headline", ""), sm.get("headline_detail", "")]
         parts += [p.get("easy", "") + p.get("detail", "") for p in sm.get("points", [])]
-    return " ".join(parts)
+    # 「電波障害」や職員の所属の「介護保険課」で、福祉の分野に入らないようにする
+    return ("和解 " if "和解契約" in it["title"] else "") + re.sub("電波障害|音達障害|介護保険課|システム障害|河内川|和解契約の締結", "", " ".join(parts))
+
+
+def amount_label(it: dict) -> str:
+    """金額の前につける言葉。契約・賠償・和解の金額を「予算」と書かない。"""
+    t = it["title"]
+    if it["kind"] == "認":
+        return "決算額："
+    if "和解" in t:
+        return "払ってもらう額："
+    if it["kind"] == "報告" and "専決" in t:
+        return "金額："
+    if "契約" in t:
+        return "契約の金額："
+    return "予算："
 
 
 def tag_html(t: dict) -> str:
@@ -442,7 +457,7 @@ def glance_html(s, it, sm):
     if who:
         rows.append(("関係する人", who))
     elif len(amts) == 1:
-        pc = per_capita(amts[0])
+        pc = "" if "和解" in it["title"] else per_capita(amts[0])
         rows.append(("お金", amts[0] + (f"（市民1人あたり {pc}）" if pc else "")))
     lis = "".join(f'<li><span>{e(a)}</span><span>{e(b)}</span>{seats_html(vf, v) if v and a == "結果" else ""}</li>' for a, b in rows)
     return f'<section class="san"><img class="perch" src="../cat-sit-sm.png" alt=""><h2 class="sanh">約3行まとめ</h2><ol>{lis}</ol></section>'
@@ -551,8 +566,8 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     headline = sm_.get("headline") or it["title"]
     pts = ""
     for i, p in enumerate(sm_.get("points", []), 1):
-        pc = per_capita(p.get("amount", ""))
-        amt = (f'<p>{"" if not p["amount"][:1].isdigit() else "決算額：" if it["kind"] == "認" else "予算："}<span class="money">{e(p["amount"])}</span>' + (f'<span class="pc">市民1人あたり {pc}</span>' if pc else '') + '</p>') if p.get("amount") else ""
+        pc = "" if "和解" in it["title"] else per_capita(p.get("amount", ""))
+        amt = (f'<p>{"" if not p["amount"][:1].isdigit() else amount_label(it)}<span class="money">{e(p["amount"])}</span>' + (f'<span class="pc">市民1人あたり {pc}</span>' if pc else '') + '</p>') if p.get("amount") else ""
         det = f'<p class="detail">{e(p["detail"])}</p>' if p.get("detail") else ""
         pts += f'<h3>{i}. {e(p["title"])}</h3><p class="easy">{e(p["easy"])}</p>{det}{amt}'
     calc = "".join(f"<p>{e(x)}</p>" for x in sm_.get("numbers", []))
@@ -582,9 +597,9 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 {explain}
 {f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
 {f'<section class="kh">{h2('数字で見ると','In numbers')}{calc}</section>' if calc else ''}
-{f'<section class="kh">{h2('なぜ必要なの？（市の説明）','Why')}{why}</section>' if why else ''}
+{f'<section class="kh">{h2('なぜ必要なの？' if it['kind'] in ('会議案', '請願', '陳情') else 'なぜ必要なの？（市の説明）','Why')}{why}</section>' if why else ''}
 {f'<section>{h2('だれに関係する？','Who is affected')}<ul>{who}</ul></section>' if who else ''}
-<section class="kh">{h2('審議のステータス','Status')}<div class="steps"><div class="step done">提出</div><div class="step done">委員会で審査</div><div class="step done">本会議で{e(it['result'] or '報告')}</div></div></section>
+<section class="kh">{h2('審議のステータス','Status')}<div class="steps"><div class="step done">提出</div>{'<div class="step done">委員会で審査</div>' if it["kind"] not in ("会議案", "報告") and it.get("result") != "同意" else ''}<div class="step done">本会議で{e(it['result'] or '報告')}</div></div></section>
 <div class="kh">{render_votes(s, it)}
 {render_debates(s, it)}</div>
 {f'<section>{h2('議会で出た質問と、市の答え','Q&A in the council')}<p class="muted">委員会や本会議で議員が質問し、市が答えた内容を、会議録からまとめました。</p>{cqa}</section>' if cqa else ''}
@@ -841,6 +856,9 @@ for _x in (load_json(DATA / "photos.json") or []):
 
 def photo_order(fields, text: str) -> list:
     """写真を選ぶときの分野の順番。言葉がたまたま一致しただけの分野より、議案の中身に合う分野を先にする。"""
+    if "まちづくり条例" in text or "建物や開発のルール" in text:
+        fields = ["まちづくり・道路"] + [f for f in fields if f != "まちづくり・道路"]
+        return fields
     fs = list(fields)
     if "システム障害" in text:  # 「障害」で福祉に入ってしまうもの
         fs = [f for f in fs if f != "福祉・医療"]
@@ -1784,7 +1802,8 @@ def main():
         (OUT / "access.html").write_text(render_access(sessions), encoding="utf-8")
     for f in list((ROOT / "assets").glob("*.png")) + list((ROOT / "assets").glob("*.jpg")) + list((ROOT / "assets").glob("*.txt")):
         shutil.copy(f, OUT / f.name)
-    (OUT / "404.html").write_text(page("ページが見つかりません", '<h1>ページが見つかりません</h1><p>このページはなくなったか、URLが違うようです。</p><p><a href="/index.html">トップページへ</a></p>', path="404.html").replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1), encoding="utf-8")
+    # 404 はどの階層のURLでも出るので、画像とリンクをサイトの先頭からの道順（/〜）にする
+    (OUT / "404.html").write_text(re.sub(r'\b(href|src)="(?!https?:|/|#|mailto:|data:)', r'\1="/', page("ページが見つかりません", '<h1>ページが見つかりません</h1><p>このページはなくなったか、URLが違うようです。</p><p><a href="/index.html">トップページへ</a></p>', path="404.html").replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1)), encoding="utf-8")
     PAGES.remove("404.html")
     from urllib.parse import quote as _q
     lm = lastmods(sessions)
