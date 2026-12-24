@@ -741,6 +741,33 @@ chips.forEach(function(c){c.addEventListener('click',function(){on=(on===c.datas
 </script>"""
 
 
+# トップの「最近決まったこと」で先に出す言葉。賛否や会派は見ず、見出しの言葉だけで決める（どの定例会も同じ決まり）。
+LIFE_WORDS = ["児童手当", "図書館", "公民館", "使用料", "住所", "保育", "こども園", "幼稚園", "学校", "給食", "市民病院", "医療費", "介護", "ごみ", "街路灯",
+              "救急", "公園", "バス", "道路", "子ども", "子育て", "高齢", "障がい", "防災", "消防", "手数料", "補助"]
+NOT_LIFE = ["職員の給料", "ボーナス", "給料の見直し", "滞納", "裁判", "和解", "事故", "任命", "選ぶ", "推薦", "あわせて直す", "に合わせて", "移す", "NPO", "職員が", "職員の"]
+
+
+def life_picks(s: dict, n: int = 4) -> list:
+    """暮らしに近い議案を、分野が重ならないように n 件選ぶ。足りなければ残りを番号順に足す。"""
+    xs = [(it, sm) for it in s["items"] if (sm := load_json(summary_path(s["key"], it["id"])))]
+    def score(x):
+        h = x[1]["headline"]
+        if x[0]["kind"] not in ("議案", "請願") or any(w in h for w in NOT_LIFE):
+            return -1
+        return sum(w in h for w in LIFE_WORDS)
+    order = sorted(xs, key=lambda x: -score(x))
+    out, seen = [], set()
+    for it, sm in order:  # 1周目：分野が違うもの
+        fs = tags_for(item_text({**it, "title": ""}, {"headline": sm["headline"]}))["fields"]
+        f = fs[0] if fs else it["id"]
+        if score((it, sm)) > 0 and f not in seen and len(out) < n:
+            out.append((it, sm)); seen.add(f)
+    for x in order:
+        if len(out) < n and x not in out:
+            out.append(x)
+    return out
+
+
 def render_index(sessions: list[dict], last_checked: str) -> str:
     rows = ""
     for s in sessions:  # 1件1マス。黒＝反対があった、灰＝全会一致、白＝採決なし・記載なし
@@ -755,20 +782,9 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
     example = None
     if sessions:
         s = sessions[0]
-        shown = 0
-        def rank(it):
-            sm = load_json(summary_path(s["key"], it["id"])) or {}
-            return (0 if first_amount(sm) else 1, 0 if it["kind"] in ("議案", "請願") and "任命" not in it["title"] and "選任" not in it["title"] else 1)
-        for it in sorted(s["items"], key=rank):
-            sm = load_json(summary_path(s["key"], it["id"]))
-            if not sm:
-                continue
+        for it, sm in life_picks(s):
             amt = first_amount(sm)
-            if example is None or (amt and not first_amount(example[1])):
-                example = (it, sm)
-            if shown < 4:
-                cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
-                shown += 1
+            cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
         more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る</a></p>'
     # いちばん上で見せる例：正式な名前が長く、直した見出しが短いもの
     hero = ""
