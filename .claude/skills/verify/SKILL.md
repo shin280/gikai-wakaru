@@ -1,0 +1,21 @@
+---
+name: verify
+description: サイトを作り直し、本物のブラウザで開いて壊れていないか確かめる。build.py・style.css・data・説明文を直したあと、終わったと言う前に使う。
+---
+
+# 確かめ方
+
+1. 準備（足りないときだけ）：`pip install requests beautifulsoup4 pillow fugashi unidic-lite playwright`。Chrome がなければ `playwright install chromium`
+2. `python3 scripts/build.py`
+3. `python3 .claude/skills/verify/check.py`
+   - ページ数、リンク切れ、タイトルの抜け、組み立て失敗の跡を全ページで見る
+   - スマホの幅で開き、検索・分野ボタン・やさしく/詳しくの切り替え・横はみ出し・JavaScriptのエラーを見る
+   - 画面の写真が `/tmp/verify/` に出る
+4. 直したページを `python3 .claude/skills/verify/check.py b/2026-12-xx.html` のように指定してもう一度開き、写真を自分の目で見る
+5. 直した所を壊すつもりで試す（空、長い文字、件数0、否決の議案、説明がない議案など）
+
+# 報告
+
+- 「動いた」ではなく、何を開いて何を見たかを書く
+- 確かめていないことも書く
+- 検査に落ちたら、検査をゆるめず原因を直す
