@@ -176,3 +176,16 @@ section>.chips,section>.toggle{justify-self:start}
 .vrow{grid-template-columns:17em 1fr auto;align-items:center}.vrow .seats{grid-column:2;grid-row:1}.vrow .w{grid-column:3;grid-row:1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 見やすさ：議案ページは「何が決まったの？」を主役にし、ほかは控えめに */
+.nb{white-space:nowrap}
+.mainsec{border-top:6px solid var(--ink);padding-top:18px}.mainsec>h2{font-size:26px}
+.rest section{border-top:1px solid var(--line);padding:18px 0 22px}.rest section>h2,.fold h2{font-size:18px;margin-bottom:8px}
+.rest .fold,.fold{border-top:1px solid var(--line);padding:0}.fold>details{border-top:0;padding:0}
+.fold>details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;list-style:none}.fold>details>summary::-webkit-details-marker{display:none}
+.fold summary h2{margin:0}.fold>details>summary small{font-weight:500;color:var(--sub);font-size:14px;white-space:nowrap;display:block}
+.fold>details>summary small::after{content:"";display:inline-block;width:9px;height:9px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);margin-left:14px}.fold>details[open]>summary small::after{transform:rotate(225deg) translate(-3px,-3px)}
+.fold .fin{padding:0 0 18px}.meta.tags{margin-top:0}
+.story li{margin-bottom:12px}
+details.older{border-top:1px solid var(--line)}
+@media(min-width:900px){.rest section>h2{font-size:18px}.mainsec>h2{font-size:26px}section.fold{display:block}}

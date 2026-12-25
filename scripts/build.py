@@ -234,6 +234,23 @@ def h2(ja: str, en: str) -> str:
     return f"<h2>{e(ja)}<small>{e(en)}</small></h2>"
 
 
+MONEY_RE = re.compile(r"(?:[\d,]+億)?(?:[\d,]+万)?(?:[\d,]+千)?[\d,]*円")
+
+
+def has_money(text: str) -> bool:
+    return any(re.search(r"\d", m) for m in MONEY_RE.findall(text or ""))
+
+
+def nb(text: str) -> str:
+    """見出しの金額が「2億」と「6,643万円」に分かれて改行されないようにする。"""
+    return MONEY_RE.sub(lambda m: f'<span class="nb">{m[0]}</span>' if re.search(r"\d", m[0]) else m[0], e(text))
+
+
+def fold(title: str, inner: str, note: str = "", cls: str = "") -> str:
+    """押すと開く節。中身はHTMLに入っているので、検索エンジンやAIにも読める。"""
+    return f'<section class="fold {cls}"><details><summary><h2>{e(title)}</h2>{f"<small>{e(note)}</small>" if note else ""}</summary><div class="fin">{inner}</div></details></section>'
+
+
 def badge(result: str | None) -> str:
     if not result:
         return '<span class="badge none">報告</span>'
@@ -469,7 +486,7 @@ def terms_html(it, sm):
     if not ts:
         return ""
     lis = "".join(f'<li><a href="../y/{e(term_file(t))}.html"><b>{e(t[0])}</b></a>：{e(t[2][:60])}{"…" if len(t[2]) > 60 else ""}</li>' for t in ts)
-    return f"<section>{h2('このページに出てくる言葉', 'Glossary')}<ul>{lis}</ul></section>"
+    return fold("このページに出てくる言葉", f"<ul>{lis}</ul>", f"{len(ts)}語")
 
 
 def _core(title):
@@ -505,33 +522,33 @@ IDX: list = []
 
 
 def also_read_html(u: str) -> str:
-    """読み終わった人が次に読む議案。同じ地区、同じ分野の順に、説明のある新しいものから4件。"""
+    """読み終わった人が次に読む議案。同じ地区、同じ分野の順に、説明のある新しいものから3件。"""
     me = next((d for d in IDX if d["u"] == u), None)
     if not me:
         return ""
     pool = [d for d in IDX if d["u"] != u and d["h"]]
     picked, why = [], {}
     for d in pool:
-        if len(picked) >= 4:
+        if len(picked) >= 3:
             break
         a = set(d["a"]) & set(me["a"])
         if a:
             picked.append(d); why[d["u"]] = "同じ地区：" + "・".join(sorted(a))
     for d in pool:
-        if len(picked) >= 4:
+        if len(picked) >= 3:
             break
         f = set(d["f"]) & set(me["f"])
         if f and d not in picked:
             picked.append(d); why[d["u"]] = "同じ分野：" + "・".join(sorted(f))
-    if len(picked) < 4:
+    if len(picked) < 3:
         for d in pool:
-            if len(picked) >= 4:
+            if len(picked) >= 3:
                 break
             if d not in picked and d["k"] == me["k"]:
                 picked.append(d); why[d["u"]] = "同じ定例会"
     if not picked:
         return ""
-    cards = "".join(f'<a class="card" href="../{e(d["u"])}"><span class="no">{e(why[d["u"]])}</span><span class="h">{e(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
+    cards = "".join(f'<a class="card" href="../{e(d["u"])}"><span class="no">{e(why[d["u"]])}</span><span class="h">{nb(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
     return f'<section>{h2("あわせて読みたい", "Related")}<div class="cards also">{cards}</div><p style="margin-top:12px"><a href="../index.html">ほかに決まったことを見る</a></p></section>'
 
 
@@ -589,13 +606,14 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     else:
         explain = '<div class="ai">この議案のわかりやすい説明はまだありません。件名と賛否、討論だけを載せています。</div>'
     body = f"""
-<div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span><span class="tag">{e(KIND_LABEL.get(it['kind'], it['kind']))}</span>{tags}</div>
-<h1 class="easy">{e(headline)}</h1><p class="detail h1">{e(sm_.get('headline_detail') or headline)}</p>
+<div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span></div>
+<h1 class="easy">{nb(headline)}</h1><p class="detail h1">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
 {glance_html(s, it, sm)}
 {hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {explain}
-{f'<section>{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
+{f'<section class="mainsec">{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
+<div class="rest">
 {f'<section class="kh">{h2('数字で見ると','In numbers')}{calc}</section>' if calc else ''}
 {f'<section class="kh">{h2('なぜ必要なの？' if it['kind'] in ('会議案', '請願', '陳情') else 'なぜ必要なの？（市の説明）','Why')}{why}</section>' if why else ''}
 {f'<section>{h2('だれに関係する？','Who is affected')}<ul>{who}</ul></section>' if who else ''}
@@ -603,11 +621,13 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
 <div class="kh">{render_votes(s, it)}
 {render_debates(s, it)}</div>
 {f'<section>{h2('議会で出た質問と、市の答え','Q&A in the council')}<p class="muted">委員会や本会議で議員が質問し、市が答えた内容を、会議録からまとめました。</p>{cqa}</section>' if cqa else ''}
-{f'<section class="kh">{h2('よくある質問','FAQ')}{faq}</section>' if faq else ''}
+{fold("よくある質問", faq, f"{len(faqs)}問", "kh") if faq else ''}
 {f'<section class="kh" style="position:relative"><img class="minicat" src="../cat-sit-sm.png" alt="">{h2('資料からは分からないこと','Not in the documents')}<ul>{unk}</ul></section>' if unk else ''}
 <div class="kh">{terms_html(it, sm)}
 {related_html(s, it)}</div>
 <section class="kh">{h2('元の資料','Sources')}<ul>{src}<li><a href="{e(s['source'])}">平塚市議会のページ</a></li></ul>{('<p class="muted">このページの更新：<time datetime="' + s['updated'][:10] + '">' + str(int(s['updated'][:4])) + '年' + str(int(s['updated'][5:7])) + '月' + str(int(s['updated'][8:10])) + '日</time></p>') if s.get('updated') else ''}</section>
+{f'<section>{h2('分野とテーマ','Topics')}<div class="meta tags">{tags}</div></section>' if tags else ''}
+</div>
 {prevnext_html(s, it)}
 <p style="margin-top:14px"><a href="../s/{e(s['key'])}.html">← {e(s['name'])}の一覧に戻る</a></p>"""
     slug = f'{s["key"]}-{bill_slug(it["id"])}'
@@ -654,7 +674,7 @@ def render_session(s: dict) -> str:
         for it in items:
             sp = summary_path(s["key"], it["id"])
             sm = load_json(sp)
-            t = f'<a class="t" href="../b/{s["key"]}-{bill_slug(it["id"])}.html">{e(sm["headline"] if sm else it["title"])}</a>'
+            t = f'<a class="t" href="../b/{s["key"]}-{bill_slug(it["id"])}.html">{nb(sm["headline"] if sm else it["title"])}</a>'
             vf, v = votes_for(s["key"], it["id"])
             vs = f'<span class="no">{e(vote_summary(vf, v))}</span>' if v else ""
             nd = len(debates_for(s, it)[1])
@@ -770,13 +790,20 @@ def life_picks(s: dict, n: int = 4) -> list:
 
 def render_index(sessions: list[dict], last_checked: str) -> str:
     rows = ""
-    for s in sessions:  # 1件1マス。黒＝反対があった、灰＝全会一致、白＝採決なし・記載なし
+    older_rows = ""
+    for n_, s in enumerate(sessions):  # 1件1マス。黒＝反対があった、灰＝全会一致、白＝採決なし・記載なし
         kinds = []
         for i in s["items"]:
             v = votes_for(s["key"], i["id"])[1]
             kinds.append(2 if not v else 0 if any("反対" in x for x in v.values()) else 1)
         cells = "".join(f'<i class="sq{" a" if k == 0 else " r" if k == 2 else ""}"></i>' for k in sorted(kinds))
-        rows += f'<a class="maprow" href="s/{e(s["key"])}.html" aria-label="{e(s["name"])}　{len(kinds)}件、反対があったもの{kinds.count(0)}件"><span class="mapname">{e(s["name"].replace("定例会", ""))}</span><span class="mapsq">{cells}</span><span class="mapn">{len(kinds)}件</span></a>'
+        row = f'<a class="maprow" href="s/{e(s["key"])}.html" aria-label="{e(s["name"])}　{len(kinds)}件、反対があったもの{kinds.count(0)}件"><span class="mapname">{e(s["name"].replace("定例会", ""))}</span><span class="mapsq">{cells}</span><span class="mapn">{len(kinds)}件</span></a>'
+        if n_ < 4:  # 直近4回（1年分）だけ出し、残りは押すと開く
+            rows += row
+        else:
+            older_rows += row
+    if older_rows:
+        rows += f'<details class="older"><summary>それより前の{len(sessions) - 4}回を見る</summary>{older_rows}</details>'
     cards = ""
     used_ph = set()
     example = None
@@ -784,7 +811,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
         s = sessions[0]
         for it, sm in life_picks(s):
             amt = first_amount(sm)
-            cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{e(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt else ""}</a>'
+            cards += f'<a class="card" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used_ph)}{badge(it["result"])}<span class="no">{e(s["name"])} {e(it["label"])}</span><span class="h">{nb(sm["headline"])}</span>{f'<span class="amt">{e(amt)}</span>' if amt and not has_money(sm["headline"]) else ""}</a>'
         more = f'<p style="margin-top:12px"><a href="s/{e(s["key"])}.html">{e(s["name"])}をすべて見る</a></p>'
     # いちばん上で見せる例：正式な名前が長く、直した見出しが短いもの
     hero = ""
@@ -1090,7 +1117,7 @@ def item_row(s: dict, it: dict, prefix: str = "../") -> str:
     vf, v = votes_for(s["key"], it["id"])
     vs = f'<span class="no">{e(vote_summary(vf, v))}</span>' if v else ""
     return (f'<div class="item">{badge(it["result"])}<div><span class="no">{e(s["name"])} {e(it["label"])}</span>'
-            f'<a class="t" href="{prefix}b/{s["key"]}-{bill_slug(it["id"])}.html">{e(sm["headline"] if sm else it["title"])}</a>{vs}</div></div>')
+            f'<a class="t" href="{prefix}b/{s["key"]}-{bill_slug(it["id"])}.html">{nb(sm["headline"] if sm else it["title"])}</a>{vs}</div></div>')
 
 
 # ---- 地区ごとのページ ----
@@ -1470,25 +1497,63 @@ def term_examples(sessions, t, limit=12):
     return out[:limit], len(out)
 
 
+def term_story(t, sessions) -> str:
+    """検索でよく見られる言葉に、平塚市議会で実際にあったことを足す。数字は議案の説明と会議録のデータから。"""
+    if t[0] == "討論":
+        s, mf = next(((s, m) for s in sessions if (m := load_json(DATA / "minutes" / f"{s['key']}.json")) and m["debates"]), (None, None))
+        if not s:
+            return ""
+        lis = ""
+        shown = 0
+        for it in s["items"]:
+            ds = [d for d in mf["debates"] if d["bill"] == it["id"]]
+            if not ds:
+                continue
+            c = {}
+            for d in ds:
+                k = d["stance"] or "そのほか"
+                c[k] = c.get(k, 0) + 1
+            sm = load_json(summary_path(s["key"], it["id"])) or {}
+            lis += f'<li><a href="../b/{s["key"]}-{bill_slug(it["id"])}.html">{e(sm.get("headline") or it["title"])}</a><br><span class="muted">{e(it["label"])}　{e("、".join(f"{k} {v}人" for k, v in c.items()))}</span></li>'
+            shown += 1
+        return f"""<section>{h2('平塚市議会での討論', 'Examples')}
+<p>{e(s['name'])}では、{shown}件の議案や請願に討論がありました。どの議案に、賛成や反対の意見が何人から出たかを、会議録から並べました。</p>
+<ul class="story">{lis}</ul>
+<p>それぞれのページで、議員が述べた理由を会議録の文のまま読めます。</p>
+<p class="src">出典：<a href="{e(mf['source']['url'])}">{e(mf['source']['title'])}（平塚市議会会議録）</a></p></section>"""
+    if t[0] == "債務負担行為":
+        return f"""<section>{h2('平塚市での例', 'Examples')}
+<p>来年度より先に払うお金を、先に議会で決めておくものです。平塚市は令和8年12月定例会の<a href="../b/2026-12-gian-115.html">議案第115号（市のふだんの予算の補正）</a>で、次のような約束の枠を決めました。</p>
+<table class="tbl"><tr><th>何の約束か</th><th class="nw">金額</th></tr>
+<tr><td>北・西・南図書館の管理を5年間任せる（<a href="../b/2026-12-gian-113.html">議案第113号</a>）</td><td class="nw">9億1,011万4千円</td></tr>
+<tr><td>可燃ごみを集めて運ぶ</td><td class="nw">5億9,490万円</td></tr>
+<tr><td>余熱利用施設の管理を5年間任せる（<a href="../b/2026-12-gian-112.html">議案第112号</a>）</td><td class="nw">5億4万4千円</td></tr>
+<tr><td>学校の給食を受け取る部屋のエアコンの修理</td><td class="nw">1億4,500万円</td></tr></table>
+<p class="src">出典：<a href="https://www.city.hiratsuka.kanagawa.jp/common/200211851.pdf">平塚市「令和8年度12月（第2回）補正予算書」（PDF）</a></p></section>"""
+    return ""
+
+
 def render_term(t, sessions) -> str:
     name = term_file(t)
     ex, n = term_examples(sessions, t)
     rows = "".join(item_row(s, it) for s, it in ex)
     exsec = (f'<section>{h2("平塚市議会での実例", "Examples")}<p class="muted">件名にこの言葉（または関係する言葉）が出てくる議案です。全部で{n}件あり、新しいものから{len(ex)}件を載せています。</p>{rows}</section>'
              if ex else "")
+    story = term_story(t, sessions)
     others = "".join(f'<a class="chip area" href="{e(term_file(o))}.html">{e(o[0])}</a>' for o in glossary.TERMS if o is not t)
     body = f"""<h1>{e(t[0])}とは</h1>
 <p class="muted">読み方：{e(t[1])}</p>
 <section>{h2('意味', 'Meaning')}<p>{e(t[2])}</p><p class="src">出典：<a href="{e(t[3][1])}">{e(t[3][0])}</a></p>
 <p class="muted">市議会や市役所が公開している用語解説をもとに、短く言い直しています。言葉の使い方は議会によって違うことがあるので、出典もあわせて見てください。</p></section>
+{story}
 {exsec}
 <section>{h2('ほかの言葉', 'More')}<div class="chips" style="justify-content:flex-start">{others}</div><p><a href="../yogo.html">用語集にもどる</a></p></section>"""
     dt = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": t[0], "description": t[2], "url": f"{SITE_URL}/y/{name}.html",
           "inDefinedTermSet": f"{SITE_URL}/yogo.html"}
     return page(f"{t[0]}とは", body, depth=1, path=f"y/{name}.html",
-                desc=f"{t[0]}（{t[1]}）とは。{t[2][:70]}" + (f" 平塚市議会での実例{n}件つき。" if ex else ""),
+                desc=f"{t[0]}（{t[1]}）とは。{t[2][:70]}" + (f" 平塚市議会での実例{n}件つき。" if ex else " 平塚市議会での実例つき。" if story else ""),
                 ld=[crumbs(("用語集", "yogo.html"), (t[0], f"y/{name}.html")), dt],
-                full_title=f"{t[0]}とは？意味をわかりやすく" + ("（平塚市議会の実例つき）" if ex else "") + f"｜{SITE_NAME}")
+                full_title=f"{t[0]}とは？意味をわかりやすく" + ("（平塚市議会の実例つき）" if ex or story else "") + f"｜{SITE_NAME}")
 
 
 AMT_RE = re.compile(r"(?:[\d,]+億)?[\d,]+万円|[\d,]+億円")

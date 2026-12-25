@@ -35,7 +35,10 @@ def stance_for(paragraphs: list[str], bid: str) -> str:
     kind, num = re.match(r"(\D+)(\d+)", bid).groups()
     if kind in ("請願", "陳情"):
         head = nz("".join(paragraphs[:2]))
-        if "採択すべき" in head or "採択を求め" in head:
+        if re.search(r"趣旨採択での立場", head):
+            return "趣旨採択を求める"
+        # 「委員長報告の不採択に反対し、採択に賛成」は、採択を求める意見
+        if re.search(r"(?<!不)(?<!趣旨)採択(すべき|を求め|に賛成)", head) or re.search(r"不採択(と?する?こと)?(に対し、?|に)反対", head):
             return "採択を求める"
         if "不採択" in head and "賛成" in head:
             return "不採択に賛成"
@@ -49,6 +52,17 @@ def stance_for(paragraphs: list[str], bid: str) -> str:
         if b >= 0:
             return "賛成"
     return ""
+
+
+def split_ids(bid: str, head: str, ids: set) -> list[str]:
+    """請願第4号が「第4号-1」「第4号-2」に分けて採決されたとき、どちらへの討論かを発言の最初の段落から決める。"""
+    subs = sorted(i for i in ids if i.startswith(bid + "-"))
+    if bid in ids or not subs:
+        return [bid]
+    num = re.search(r"\d+", bid)[0]
+    said = re.findall(rf"第{num}号-(\d+)", nz(head)) or re.findall(r"請願項目の(\d+)", nz(head))
+    hit = [x for x in subs if x.split("-")[1] in said]
+    return hit or subs
 
 
 def excerpt(paragraphs: list[str], bid: str, limit: int = 260) -> str:
@@ -67,7 +81,7 @@ def excerpt(paragraphs: list[str], bid: str, limit: int = 260) -> str:
     return text[:limit] + ("…" if len(text) > limit else "")
 
 
-def parse(html: str) -> list[dict]:
+def parse(html: str, ids: set = frozenset()) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     body = soup.get_text("\n")
     start = body.find("↓最初のヒットへ")
@@ -81,9 +95,9 @@ def parse(html: str) -> list[dict]:
             continue
         who, text = m.group(1), m.group(2)
         if "議長" in who:
-            ids = bill_ids(text)
-            if "議題" in text and ids:
-                current = ids
+            now = bill_ids(text)
+            if "議題" in text and now:
+                current = now
             if "討論を行います" in text or "討論を行いますが" in text:
                 debating = True
             elif "討論を終わります" in text or "採決を行います" in text or "これで討論を" in text:
@@ -94,7 +108,7 @@ def parse(html: str) -> list[dict]:
             name = dm.group(2).replace(" ", "")
             paras = [re.sub(r"\s+", "", p) for p in re.split(r"\n\s*\n", text) if p.strip()]
             mentioned = [b for b in bill_ids(text) if b in current] or current
-            for b in mentioned:
+            for b in [x for m_ in mentioned for x in split_ids(m_, paras[0], ids)]:
                 out.append({"bill": b, "speaker": name, "stance": stance_for(paras, b),
                             "intro": paras[0][:120], "excerpt": excerpt(paras, b)})
     return out
@@ -107,7 +121,9 @@ def main():
         if not f.exists():
             continue
         idx = json.loads((d / "index.json").read_text(encoding="utf-8"))
-        debates = parse(f.read_text(encoding="utf-8"))
+        ses = ROOT / "data" / "sessions" / f"{d.name}.json"
+        ids = {i["id"] for i in json.loads(ses.read_text(encoding="utf-8"))["items"]} if ses.exists() else set()
+        debates = parse(f.read_text(encoding="utf-8"), ids)
         rec = {"key": d.name, "source": idx["last_day"], "debates": debates}
         (OUT / f"{d.name}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{d.name}: 討論 {len(debates)}件（{len({x['speaker'] for x in debates})}人）")
