@@ -1,0 +1,27 @@
+name: 出典のページを取る
+# 説明文の金額を出典と突き合わせるため、記者発表などの本文をブランチ kaigiroku-data の press/ に保存する（手動で実行）。
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils && pip install requests beautifulsoup4
+      - run: python scripts/fetch_press.py out
+      - name: ブランチ kaigiroku-data に保存
+        run: |
+          git init -q ../kgdata && cd ../kgdata
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin kaigiroku-data && git checkout -q -b kaigiroku-data FETCH_HEAD
+          cp -r "$GITHUB_WORKSPACE/out/press" .
+          git add -A
+          git commit -qm "出典のページを保存 $(date +%F)" || exit 0
+          git push -q origin kaigiroku-data
