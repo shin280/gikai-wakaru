@@ -74,6 +74,40 @@ def votes():
             ng(f"賛否 {k}: {b} が議案の一覧にない")
 
 
+DATE_RE = re.compile(r"(?:(?:令和|平成|昭和)(?:元|\d+)|\d{4})年\d+月(?:\d+日)?|\d+月\d+日")
+NAME_RE = re.compile(
+    r"(?:株式会社|有限会社|合同会社|財団法人|社団法人|社会福祉法人|非営利活動法人|NPO法人)[^\s、。「」（）()をがはにのとでも\"]{1,25}"
+    r"|[^\s、。「」（）()をがはにのとでも\"]{1,20}(?:株式会社|有限会社|共同企業体)"
+    r"|[一-龥々ヶ]{1,4}[一-龥々ぁ-んァ-ヶ]{1,5}(?:さん|氏|議員|委員)(?![会長一-龥])")
+
+
+def facts_of(sm):
+    text = json.dumps({k: v for k, v in sm.items() if k != "sources"}, ensure_ascii=False)
+    text = unicodedata.normalize("NFKC", text).replace(" ", "")
+    found = {m[0] for r in (DATE_RE, NAME_RE) for m in r.finditer(text)}
+    # 「監査委員」「市議会議員」など、人の名前でないもの
+    return {x for x in found if not re.search(r"(?:会|監査|特別|患者|[のでを]|^新しい).*(?:さん|氏|議員|委員)$|^(?:衆)?議院?議員$", x)}
+
+
+def facts():
+    """説明文の日付と名前。市の資料と突き合わせた正解表（facts.json）に無いものと、議決の言葉の取り違え。"""
+    truth = json.loads(Path(__file__).with_name("facts.json").read_text("utf-8"))
+    for f in sorted((ROOT / "data/summaries").glob("*/*.json")):
+        sm = json.loads(f.read_text("utf-8"))
+        where = f"{f.parent.name} {f.stem}"
+        new = sorted(facts_of(sm) - set(truth.get(f"{f.parent.name}/{f.stem}", [])))
+        if new:
+            ng(f"日付・名前 {where}: {'、'.join(new)} は未確認。市の資料で確かめて facts.json に足す")
+        items = json.loads((ROOT / f"data/sessions/{f.parent.name}.json").read_text("utf-8"))["items"]
+        result = next((i.get("result") or "" for i in items if i["id"] == f.stem), "")
+        easy = sm.get("headline", "") + "".join(p.get("easy") or "" for p in sm["points"])
+        for w in re.findall(r"議会[はがで]、?(認定|可決|否決|承認|同意|不採択|採択)(?:され|し)ました", easy):
+            if result and w not in result:
+                ng(f"議決 {where}: 結果は「{result}」なのに「{w}」と書いている")
+        if re.search(r"\d日より後", easy):
+            ng(f"日付 {where}: 「より後」はその日を含まない。「以後」なら「以降」と書く")
+
+
 def titles():
     """件名の崩れ（途中の空白、ひらがなの混ざり、途中で切れた件名）。"""
     for f in sorted((ROOT / "data/sessions").glob("*.json")):
@@ -203,6 +237,7 @@ if __name__ == "__main__":
     votes()
     titles()
     amounts()
+    facts()
     browser(static(), sys.argv[1:])
     for m in errors[:60]:
         print("NG", m)
