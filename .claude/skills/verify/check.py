@@ -1,5 +1,5 @@
 """できあがった site/ を検査する。問題があれば終了コード1。使い方: check.py [追加で開くページ ...]"""
-import functools, http.server, json, os, re, sys, threading
+import functools, http.server, json, os, re, sys, threading, unicodedata
 from pathlib import Path
 from urllib.parse import unquote, urldefrag, urlparse
 
@@ -72,6 +72,30 @@ def votes():
         ids = {i["id"] for i in json.loads((ROOT / f"data/sessions/{k}.json").read_text("utf-8"))["items"]}
         for b in sorted(set(got) - ids):
             ng(f"賛否 {k}: {b} が議案の一覧にない")
+
+
+def titles():
+    """件名の崩れ（途中の空白、ひらがなの混ざり、途中で切れた件名）。"""
+    for f in sorted((ROOT / "data/sessions").glob("*.json")):
+        for i in json.loads(f.read_text("utf-8"))["items"]:
+            t = i["title"]
+            if re.search(r"\s{2,}|関すめ|費に関する|改正す$|[〔(（]\s", t):
+                ng(f"件名 {f.stem} {i['id']}: 崩れている「{t}」")
+
+
+def amounts():
+    """説明文の金額。市の資料と突き合わせた正解表（amounts.json）に無い金額があれば知らせる。"""
+    truth = json.loads(Path(__file__).with_name("amounts.json").read_text("utf-8"))
+    for f in sorted((ROOT / "data/summaries").glob("*/*.json")):
+        sm = json.loads(f.read_text("utf-8"))
+        text = unicodedata.normalize("NFKC", json.dumps({k: v for k, v in sm.items() if k != "sources"}, ensure_ascii=False)).replace(" ", "")
+        got = {m[0] for m in re.finditer(r"(?:\d[\d,.]*[億万千]*)+円", text)}
+        new = sorted(got - set(truth.get(f"{f.parent.name}/{f.stem}", [])))
+        if new:
+            ng(f"金額 {f.parent.name} {f.stem}: {'、'.join(new)} は未確認。市の資料で確かめて amounts.json に足す")
+        for x in sorted(got):
+            if re.fullmatch(r"\d[\d,]*万円", x) and int(re.sub(r"\D", "", x)) >= 10000:
+                ng(f"金額 {f.parent.name} {f.stem}: {x} は億を使って書く")
 
 
 def static():
@@ -177,6 +201,8 @@ def browser(index, extra):
 if __name__ == "__main__":
     debates()
     votes()
+    titles()
+    amounts()
     browser(static(), sys.argv[1:])
     for m in errors[:60]:
         print("NG", m)
