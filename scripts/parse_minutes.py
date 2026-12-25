@@ -42,16 +42,36 @@ def stance_for(paragraphs: list[str], bid: str) -> str:
             return "採択を求める"
         if "不採択" in head and "賛成" in head:
             return "不採択に賛成"
-    pat = re.compile(rf"{kind}?第{num}号")
-    hits = [p for p in paragraphs if pat.search(nz(p))]
-    for p in hits + paragraphs[:3]:
-        q = nz(p)
-        a, b = q.find("反対"), q.find("賛成")
-        if a >= 0 and (b < 0 or a < b):
-            return "反対"
-        if b >= 0:
-            return "賛成"
+    # 「第17号に賛成し、第18号及び第19号に反対」のように、1回の発言で議案ごとに立場が違うことがある。
+    # 賛成・反対の言葉の直前に名前が出た議案だけを、その立場とみなす。冒頭で分からなければ、結びの言葉を見る。
+    for part in (paragraphs[:1], paragraphs[-1:], paragraphs[-2:], paragraphs[:2]):
+        text = nz("".join(part))
+        named, last, any_bill = "", 0, bool(re.search(r"第\d+号", text))
+        words = []
+        for m in re.finditer(r"(反対|賛成)(?!運動|多数|少数|者|された|される)", text):
+            words.append(m[1])
+            if re.search(rf"第{num}号", text[last:m.start()]):
+                named = named or m[1]
+            last = m.end()
+        if named:
+            return named
+        if words and not any_bill and len(set(words)) == 1:  # 議案名を言わず「反対の立場で」とだけ述べた
+            return words[0]
+        if words and part == paragraphs[-1:] and "本請願" in text:
+            return words[-1]
     return ""
+
+
+def group_vote(key: str, bid: str, head: str) -> str:
+    """発言の最初に名乗った会派が、その議案に賛成・反対のどちらだったか（議会だより）。割れたとき・分からないときは空。"""
+    f = ROOT / "data" / "votes" / f"{key}.json"
+    if not f.exists():
+        return ""
+    v = json.loads(f.read_text(encoding="utf-8"))
+    g = next((x["abbr"] for x in v["groups"] if not x.get("independent") and x["name"] in head), None)
+    got = (v["votes"].get(bid) or {}).get(g) or {}
+    side = [k for k in got if k in ("賛成", "反対")]
+    return side[0] if len(side) == 1 else ""
 
 
 def split_ids(bid: str, head: str, ids: set) -> list[str]:
@@ -70,6 +90,20 @@ def excerpt(paragraphs: list[str], bid: str, limit: int = 260) -> str:
     kind, num = re.match(r"(\D+)(\d+)", bid).groups()
     pat = re.compile(rf"第{num}号")
     idx = next((i for i, p in enumerate(paragraphs) if pat.search(nz(p))), 0)
+    # 結びの「よって、第○号に反対の討論といたします」には理由がないので使わない。番号のかわりに件名で話し始めることもある
+    tm = re.search(rf"第{num}号「(.+?)」", nz(paragraphs[idx]))
+    closing = re.compile(r"^(以上|よって|私、)|討論と(いた|させ)|討論をいた|反対表明")
+    others = [i for i, p in enumerate(paragraphs) if i > idx and (pat.search(nz(p)) or (tm and tm[1] in nz(p))) and not closing.search(nz(p))]
+    if not others and tm:  # 「よって第8号に反対。次に、「○○条例」についてです」のように、段落の途中から次の議案に移る形
+        for i, p in enumerate(paragraphs):
+            q = nz(p)
+            at = q.find("次に、「" + tm[1])
+            if i > idx and at >= 0:
+                paragraphs = paragraphs[:i] + [q[at:]] + paragraphs[i + 1:]
+                others = [i]
+                break
+    if others and len(set(re.findall(r"第(\d+)号", nz(paragraphs[idx])))) > 1:
+        idx = others[0]  # 冒頭で何件も並べたときは、その議案の話を始めた段落に進む
     # 「○○を代表し、～討論を行います」だけの段落は飛ばして、理由の段落から始める
     if re.search(r"討論(を行い|をし|をいた)", nz(paragraphs[idx])) and idx + 1 < len(paragraphs):
         idx += 1
@@ -124,6 +158,11 @@ def main():
         ses = ROOT / "data" / "sessions" / f"{d.name}.json"
         ids = {i["id"] for i in json.loads(ses.read_text(encoding="utf-8"))["items"]} if ses.exists() else set()
         debates = parse(f.read_text(encoding="utf-8"), ids)
+        for x in debates:  # 会派の賛否と食い違うときは、読み取り間違いかもしれないので立場を載せない
+            gv = group_vote(d.name, x["bill"], x["intro"])
+            if gv and x["stance"] in ("賛成", "反対") and x["stance"] != gv:
+                print(f"要確認：{d.name} {x['bill']} {x['speaker']} 討論は{x['stance']}、会派は{gv}")
+                x["stance"] = ""
         rec = {"key": d.name, "source": idx["last_day"], "debates": debates}
         (OUT / f"{d.name}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{d.name}: 討論 {len(debates)}件（{len({x['speaker'] for x in debates})}人）")

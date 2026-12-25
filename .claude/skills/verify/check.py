@@ -31,6 +31,31 @@ def target(page, href):
     return p / "index.html" if p.is_dir() or str(u.path).endswith("/") else p
 
 
+def debates():
+    """討論の立場。会議録を読んで確かめた正解表（debates.json）、会派の賛否、議案の番号と突き合わせる。"""
+    truth = json.loads(Path(__file__).with_name("debates.json").read_text("utf-8"))
+    for f in sorted((ROOT / "data/minutes").glob("*.json")):
+        k, ds = f.stem, json.loads(f.read_text("utf-8"))["debates"]
+        got = [[d["bill"], d["speaker"], d["stance"]] for d in ds]
+        if k not in truth:
+            ng(f"討論 {k}: {len(got)}件がまだ正解表にない。会議録を読んで立場を確かめ、debates.json に足す")
+        elif got != truth[k]:
+            for x in [x for x in got if x not in truth[k]] + [x for x in truth[k] if x not in got]:
+                ng(f"討論 {k}: 正解表と違う {x}")
+        items = {i["id"] for i in json.loads((ROOT / f"data/sessions/{k}.json").read_text("utf-8"))["items"]}
+        for b in sorted({d["bill"] for d in ds} - items - {"請願5" if k == "2023-12" else ""}):  # 令和5年12月の請願第5号は、市の議決結果の一覧に載っていない
+            ng(f"討論 {k}: {b} が議案の一覧にない（ページに「討論はありません」と出てしまう）")
+        vf = ROOT / f"data/votes/{k}.json"
+        if not vf.exists():
+            continue
+        v = json.loads(vf.read_text("utf-8"))
+        for d in ds:
+            ab = next((g["abbr"] for g in v["groups"] if not g.get("independent") and g["name"] in d["intro"]), None)
+            side = [x for x in ((v["votes"].get(d["bill"]) or {}).get(ab) or {}) if x in ("賛成", "反対")]
+            if len(side) == 1 and d["stance"] in ("賛成", "反対") and d["stance"] != side[0]:
+                ng(f"討論 {k}: {d['bill']} {d['speaker']} は{d['stance']}、会派は{side[0]}")
+
+
 def static():
     pages = sorted(SITE.rglob("*.html"))
     items = sum(len(json.loads(f.read_text("utf-8"))["items"]) for f in (ROOT / "data/sessions").glob("*.json"))
@@ -132,6 +157,7 @@ def browser(index, extra):
 
 
 if __name__ == "__main__":
+    debates()
     browser(static(), sys.argv[1:])
     for m in errors[:60]:
         print("NG", m)
