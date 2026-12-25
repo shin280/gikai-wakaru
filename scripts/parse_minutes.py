@@ -130,6 +130,10 @@ def parse(html: str, ids: set = frozenset()) -> list[dict]:
         who, text = m.group(1), m.group(2)
         if "議長" in who:
             now = bill_ids(text)
+            if "議題" in text and "閉会中" in text and "継続審査" in text:  # 継続審査の申し出は、議長が番号を言わずに議題にする
+                current = ["継続審査"]
+                now = []
+                debating = "討論はありませんか" in text
             if "議題" in text and now:
                 current = now
             if "討論を行います" in text or "討論を行いますが" in text:
@@ -142,6 +146,12 @@ def parse(html: str, ids: set = frozenset()) -> list[dict]:
             name = dm.group(2).replace(" ", "")
             paras = [re.sub(r"\s+", "", p) for p in re.split(r"\n\s*\n", text) if p.strip()]
             mentioned = [b for b in bill_ids(text) if b in current] or current
+            if current == ["継続審査"]:
+                for b in bill_ids(paras[0]):
+                    side = re.search(r"継続審査に(反対|賛成)", nz(paras[0]))
+                    out.append({"bill": b, "speaker": name, "stance": f"継続審査に{side[1]}" if side else "",
+                                "intro": paras[0][:120], "excerpt": excerpt(paras, b)})
+                continue
             for b in [x for m_ in mentioned for x in split_ids(m_, paras[0], ids)]:
                 out.append({"bill": b, "speaker": name, "stance": stance_for(paras, b),
                             "intro": paras[0][:120], "excerpt": excerpt(paras, b)})

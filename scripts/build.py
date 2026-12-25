@@ -26,10 +26,10 @@ REPO = "shin280/gikai-wakaru"
 SITE_NAME = "猫でもわかる平塚市議会"
 OG_VER = "neko2"  # SNS用画像を変えたら上げる（XやLINEの古い画像のキャッシュを避けるため）
 
-KIND_ORDER = ["議案", "認", "会議案", "請願", "陳情", "報告"]
-KIND_LABEL = {"議案": "議案", "認": "決算の認定", "会議案": "議員が出した議案・意見書", "請願": "請願",
+KIND_ORDER = ["議案", "認", "諮問", "会議案", "請願", "陳情", "報告"]
+KIND_LABEL = {"議案": "議案", "認": "決算の認定", "諮問": "市長が議会に意見を聞いたこと（諮問）", "会議案": "議員が出した議案・意見書", "請願": "請願",
               "陳情": "陳情", "報告": "市からの報告"}
-KIND_EN = {"議案": "Bills", "認": "Financial statements", "会議案": "Council proposals", "請願": "Petitions", "陳情": "Petitions", "報告": "Reports"}
+KIND_EN = {"議案": "Bills", "認": "Financial statements", "諮問": "Inquiries", "会議案": "Council proposals", "請願": "Petitions", "陳情": "Petitions", "報告": "Reports"}
 GOOD = {"可決", "原案可決", "修正可決", "同意", "承認", "認定", "採択", "趣旨採択"}
 BAD = {"否決", "不同意", "不承認", "不認定", "不採択"}
 
@@ -374,7 +374,7 @@ def summary_path(session_key: str, item_id: str) -> Path:
 
 def bill_slug(item_id: str) -> str:
     # 議案82 -> gian-82 のようにURLを英数字にする
-    m = {"議案": "gian", "会議案": "kaigian", "認": "nin", "報告": "hokoku", "請願": "seigan", "陳情": "chinjo"}
+    m = {"議案": "gian", "会議案": "kaigian", "認": "nin", "諮問": "shimon", "報告": "hokoku", "請願": "seigan", "陳情": "chinjo"}
     for k in sorted(m, key=len, reverse=True):
         if item_id.startswith(k):
             return m[k] + "-" + item_id[len(k):]
@@ -386,8 +386,8 @@ def item_text(it: dict, sm: dict | None) -> str:
     if sm:
         parts += [sm.get("headline", ""), sm.get("headline_detail", "")]
         parts += [p.get("easy", "") + p.get("detail", "") for p in sm.get("points", [])]
-    # 「電波障害」や職員の所属の「介護保険課」で、福祉の分野に入らないようにする
-    return ("和解 " if "和解契約" in it["title"] else "") + re.sub("電波障害|音達障害|介護保険課|システム障害|河内川|和解契約の締結", "", " ".join(parts))
+    # 委員会の名前（環境厚生など）、「電波障害」、職員の所属の「介護保険課」で、ちがう分野に入らないようにする
+    return ("和解 " if "和解契約" in it["title"] else "") + re.sub(r"(?:総務経済|環境厚生|教育民生|都市建設|予算決算)?常任委員(?:会|長)|電波障害|音達障害|介護保険課|システム障害|河内川|和解契約の締結", "", " ".join(parts))
 
 
 def amount_label(it: dict) -> str:

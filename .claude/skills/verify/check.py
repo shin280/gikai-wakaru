@@ -43,7 +43,7 @@ def debates():
             for x in [x for x in got if x not in truth[k]] + [x for x in truth[k] if x not in got]:
                 ng(f"討論 {k}: 正解表と違う {x}")
         items = {i["id"] for i in json.loads((ROOT / f"data/sessions/{k}.json").read_text("utf-8"))["items"]}
-        for b in sorted({d["bill"] for d in ds} - items - {"請願5" if k == "2023-12" else ""}):  # 令和5年12月の請願第5号は、市の議決結果の一覧に載っていない
+        for b in sorted({d["bill"] for d in ds} - items):
             ng(f"討論 {k}: {b} が議案の一覧にない（ページに「討論はありません」と出てしまう）")
         vf = ROOT / f"data/votes/{k}.json"
         if not vf.exists():
@@ -54,6 +54,24 @@ def debates():
             side = [x for x in ((v["votes"].get(d["bill"]) or {}).get(ab) or {}) if x in ("賛成", "反対")]
             if len(side) == 1 and d["stance"] in ("賛成", "反対") and d["stance"] != side[0]:
                 ng(f"討論 {k}: {d['bill']} {d['speaker']} は{d['stance']}、会派は{side[0]}")
+
+
+def votes():
+    """会派ごとの賛否。議会だよりの原本の画像と1マスずつ照合した正解表（votes.json）と突き合わせる。"""
+    sign = {"賛成": "○", "反対": "×", "欠席": "欠", "退席": "退", "なし": "-"}
+    truth = json.loads(Path(__file__).with_name("votes.json").read_text("utf-8"))
+    for f in sorted((ROOT / "data/votes").glob("*.json")):
+        k, d = f.stem, json.loads(f.read_text("utf-8"))
+        got = {b: " ".join(a + "".join(sign[x] + (str(n) if n else "") for x, n in c.items()) for a, c in r.items()) for b, r in d["votes"].items()}
+        if k not in truth:
+            ng(f"賛否 {k}: {len(got)}件がまだ正解表にない。議会だよりのPDFを見て確かめ、votes.json に足す")
+            continue
+        for b in sorted(set(got) | set(truth[k])):
+            if got.get(b) != truth[k].get(b):
+                ng(f"賛否 {k} {b}: いまは {got.get(b)}、正解は {truth[k].get(b)}")
+        ids = {i["id"] for i in json.loads((ROOT / f"data/sessions/{k}.json").read_text("utf-8"))["items"]}
+        for b in sorted(set(got) - ids):
+            ng(f"賛否 {k}: {b} が議案の一覧にない")
 
 
 def static():
@@ -158,6 +176,7 @@ def browser(index, extra):
 
 if __name__ == "__main__":
     debates()
+    votes()
     browser(static(), sys.argv[1:])
     for m in errors[:60]:
         print("NG", m)

@@ -13,8 +13,16 @@ RAW = ROOT / "data" / "raw" / "dayori"
 VOTES = ROOT / "data" / "votes"
 SESS = ROOT / "data" / "sessions"
 RESULTS = ("原案可決", "修正可決", "可決", "否決", "同意", "不同意", "承認", "不承認", "認定", "不認定",
-           "趣旨採択", "不採択", "採択", "継続審査")
-KIND_BY_HEADER = {"議案番号": "議案", "会議案番号": "会議案", "請願番号": "請願", "陳情番号": "陳情"}
+           "趣旨採択", "不採択", "採択", "継続審査", "棄却すべきものと答申")
+KIND_BY_HEADER = {"議案番号": "議案", "会議案番号": "会議案", "請願番号": "請願", "陳情番号": "陳情", "諮問番号": "諮問"}
+
+
+def split_head(tb: list) -> list:
+    """「会議案番号\n第3号」のように見出しと1行目がくっついた表を、見出しと1行目に分ける（1行目が抜けるのを防ぐ）。"""
+    if tb and tb[0] and re.match(r"\s*\S*番号\s*\n\s*第", tb[0][0] or ""):
+        pairs = [(c or "").split("\n", 1) for c in tb[0]]
+        return [[p[0] for p in pairs], [p[1] if len(p) > 1 else "" for p in pairs]] + tb[1:]
+    return tb
 
 
 def nz(s: str) -> str:
@@ -110,16 +118,16 @@ def parse_text(text: str, abbrs: list[str]) -> tuple[list[dict], dict]:
     left_rows = []  # (行番号, 番号, 件名, 結果, 賛否)
     left_kind = "議案"  # 左の列が今どの表か（「会議案番号」の見出しのあとは会議案）
     for i, l in enumerate(lines):
-        hk = re.search(r"(会議案番号|議案番号)", l)
+        hk = re.search(r"(会議案番号|議案番号|諮問番号)", l)
         if hk and hk.start() < right:
-            left_kind = "会議案" if hk.group(1) == "会議案番号" else "議案"
+            left_kind = hk.group(1).removesuffix("番号")
         for m in ROW_RE.finditer(l):
             syms = fill_split(i, m, re.findall(SYM, m.group(5)))
             num = int(nz(m.group(1)))
-            if m.start() < right and len(syms) == len(abbrs) and left_kind == "会議案":
-                iid = f"会議案{num}"
-                items.append({"id": iid, "kind": "会議案", "number": num, "sub": None,
-                              "label": f"会議案第{num}号", "title": nz(m.group(3) or ""), "result": m.group(4)})
+            if m.start() < right and len(syms) == len(abbrs) and left_kind != "議案":
+                iid = f"{left_kind}{num}"
+                items.append({"id": iid, "kind": left_kind, "number": num, "sub": None,
+                              "label": f"{left_kind}第{num}号", "title": nz(m.group(3) or ""), "result": m.group(4)})
                 votes[iid] = {a: parse_vote(x) for a, x in zip(abbrs, syms)}
             elif m.start() < right and len(syms) == len(abbrs):
                 left_rows.append([i, num, nz(m.group(3) or ""), m.group(4), syms])
@@ -185,7 +193,7 @@ def main():
             continue
         key, name, year, month = sk
         text = (RAW / f"{iss['no']}.txt").read_text(encoding="utf-8")
-        tables = json.loads((RAW / f"{iss['no']}.tables.json").read_text(encoding="utf-8"))
+        tables = [split_head(tb) for tb in json.loads((RAW / f"{iss['no']}.tables.json").read_text(encoding="utf-8"))]
         leg = legend(text)
         votes, items, broken, abbrs_seen = {}, [], False, []
         for tb in tables:
@@ -264,6 +272,11 @@ def main():
                                       "source": iss["page"], "pdfs": [], "items": items}, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8")
             print(f"定例会の一覧を議会だよりから作成: {key}（{len(items)}件）")
+        else:
+            have = {i["id"] for i in json.loads(sp.read_text(encoding="utf-8"))["items"]}
+            lost = [i["id"] for i in items if i["id"] not in have]
+            if lost:
+                print(f"要確認：{key} の一覧に無い議案が議会だよりにあります：{'、'.join(lost)}")
         print(f"賛否: {key} {len(votes)}件、会派{len(leg)}")
 
 
