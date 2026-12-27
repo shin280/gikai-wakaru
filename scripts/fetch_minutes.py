@@ -4,6 +4,7 @@
 取った本文は data/raw/minutes/<定例会>/ に保存し、parse_minutes.py で読む。
 """
 import calendar
+import datetime
 import json
 import re
 import sys
@@ -40,16 +41,33 @@ def nz(s):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", s)).strip()
 
 
-def main() -> int:
-    OUT.mkdir(parents=True, exist_ok=True)
-    get(BASE)  # 最初の1回は429になりやすいので、ここで待つ
-    done = 0
+def is_due(year: int, month: int, today: datetime.date) -> bool:
+    """会議録が公開されていそうな時期か。公開は定例会の約2か月後なので、翌々月の1日から取りに行く。"""
+    return year * 12 + month + 2 <= today.year * 12 + today.month
+
+
+def pending(today: datetime.date) -> list[dict]:
+    """まだ取っていなくて、公開されていそうな定例会（新しい順）。"""
+    out = []
     for sp in sorted((ROOT / "data" / "sessions").glob("*.json"), reverse=True):
         sess = json.loads(sp.read_text(encoding="utf-8"))
+        if not (OUT / sess["key"] / "index.json").exists() and is_due(sess["year"], sess["month"], today):
+            out.append(sess)
+    return out
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+    todo = pending(today)
+    if not todo:
+        print("新しく公開されていそうな会議録はないので、取りに行きません")
+        return 0
+    get(BASE)  # 最初の1回は429になりやすいので、ここで待つ
+    done = 0
+    for sess in todo:
         key, y, m = sess["key"], sess["year"], sess["month"]
         d = OUT / key
-        if (d / "index.json").exists():
-            continue  # 取得済み
         if done >= 2:
             break  # 1回の実行で2定例会まで。残りは翌日以降に少しずつ取る
         done += 1
@@ -85,4 +103,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:
+        # この手順は失敗しても全体は「成功」になるので、実行結果の画面に警告を出して気づけるようにする
+        print(f"::warning title=会議録を取れませんでした::{e}", flush=True)
+        raise
