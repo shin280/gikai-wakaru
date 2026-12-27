@@ -846,7 +846,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
         it, sm = max(pool, key=lambda x: len(x[0]["title"]) - len(x[1]["headline"]))
         s = sessions[0]
         vf, v = votes_for(s["key"], it["id"])
-        hero = f'''<div class="tr" id="tr"><p class="trk">市の資料では</p><p class="tro" id="tr-o">{e(it["label"])}　{e(it["title"])}</p>
+        hero = f'''<div class="tr" id="tr"><img class="hcat" src="cat-sit-sm.png" alt=""><p class="trk">市の資料では</p><p class="tro" id="tr-o">{e(it["label"])}　{e(it["title"])}</p>
 <p class="trk">このサイトでは</p><a class="trp" id="tr-p" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{e(sm["headline"])}</a>
 <div class="trr"><span id="tr-b">{badge(it["result"])}</span><span id="tr-m">{e(s["name"])}{"　" + e(vote_summary(vf, v)) if v else ""}</span></div>
 <button type="button" id="gbtn" class="gbtn">猫に別の議案を選んでもらう</button></div>'''
@@ -896,11 +896,12 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
         groups += f'<section class="grp">{h2(f, "")}<p class="muted">{e(last["name"])}で{tot_f}件</p><div class="gcs">{big_card(last, *xs[0], used_g)}<div class="scs">{"".join(small_card(last, *x, used_g) for x in xs[1:])}</div></div></section>'
     if groups:
         groups += f'<p class="allbtn"><a href="s/{e(last["key"])}.html">{e(last["name"])}の{len(last["items"])}件をすべて見る</a></p>'
-    body = f"""<div class="htop"><h1>平塚市議会で決まったことを、<wbr>猫でもわかる言葉で。</h1><img class="hcat" src="cat-sit-sm.png" alt=""></div>
+    body = f"""<div class="htop"><h1>平塚市議会で決まったことを、<wbr><span class="nw">猫でもわかる言葉で。</span></h1></div>
 <a class="now{' on' if st.get('in') else ''}" href="{'kore.html' if st.get('in') or st.get('before') else 's/' + e(last['key']) + '.html'}"><span class="nl">いま、議会は<b>{stat}</b></span><span class="nt">{e(line)}</span><span class="nd">{e(when)}</span></a>
 <div class="fscroll" aria-label="分野"><div class="fbtns">{fchips}</div></div>
 <div class="sbox" id="find"><input id="q" class="search" type="search" enterkeyhint="search" placeholder="議案を探す（例：公民館、保育）" aria-label="決まったことを探す" autocomplete="off"></div>
 <div id="results" aria-live="polite"></div>
+{hero}
 <div id="latest">
 {groups}
 <section id="fields">{h2('住んでいる地区から探す', 'Find')}<div class="chips">{achips}</div>
@@ -911,7 +912,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 {about_sec}
 <section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="shikumi.html"><b>議会のしくみ</b><span>定例会の流れ、委員会、議案の決まり方</span></a><a class="card" href="nendo/index.html"><b>年度ごとのまとめ</b><span>その年度の予算・新しい条例・請願</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
 </div>
-<p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}"""
+<p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}{GACHA_JS}"""
     (OUT / "search.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     ogp.make(OUT / "og" / "index.png", "議会って難しい言葉ばかり。だから、猫でもわかる言葉に直しました。", "平塚市議会で決まったこと・会派ごとの賛否")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": f"{SITE_URL}/", "inLanguage": "ja",

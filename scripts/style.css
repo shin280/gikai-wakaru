@@ -1,6 +1,6 @@
 /* 猫でもわかる平塚市議会
    決まり：役所の文書の言葉は明朝（BIZ UDP明朝）、このサイトの言葉は太いゴシック（Zen角ゴシック New）。
-   角丸・影・グラデーションは使わず、文字の大きさと線で組む。赤は「可決・賛成・押せるもの」、黒は「反対・否決」。 */
+   分野ごとの大小のカード（後半の「カードの見た目」）で組む。グラデーションは使わない。赤は「可決・賛成・押せるもの」、黒は「反対・否決」。 */
 :root{--red:#e60012;--red-d:#c4000f;--ink:#1c1c1c;--sub:#5f6368;--line:#d5d8dc;--pale:#f1f3f5;--bg:#fff;--warn:#6b4e00;--warnbg:#fff6d6;
 --doc:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -248,3 +248,9 @@ main>section.san{margin-top:44px}.allbtn a{display:inline-block;padding:12px 34p
 }
 #kidbtn,.fgall,.gbtn{border-radius:99px}.stat b,.role div b{font-size:clamp(22px,6.4vw,38px);white-space:nowrap}.stat,.role div{padding:4px 6px 4px 10px}
 @media(max-width:899px){.rest .item{display:block}.rest .item .badge{margin:0 0 6px}}
+.htop h1{padding-right:0}
+.tr{position:relative;background:#fff;border:1px solid var(--ink);border-radius:var(--r);padding:18px 18px 20px;margin:52px 0 0;min-height:290px}
+.tr .hcat{display:block;position:absolute;right:22px;top:-50px;width:44px;height:auto;margin:0;padding:0}
+.trk{font-weight:700}.tro{font-family:inherit;font-size:14px;color:var(--sub)}.trp{font-size:22px;line-height:1.45}.trr{margin:10px 0 16px}.gbtn{margin-top:auto;align-self:stretch;padding:13px 18px;font-size:16px}
+@media(min-width:900px){.tr{padding:26px 32px 28px;min-height:270px;margin-top:64px}.tr .hcat{width:52px;top:-59px;right:32px}.trp{font-size:30px}.gbtn{align-self:flex-start;padding:13px 30px}}
+.nw{display:inline-block}
