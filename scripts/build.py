@@ -792,12 +792,17 @@ def field_groups(s: dict, n: int = 5, each: int = 3) -> list:
     """トップに出す、分野ごとの議案。暮らしに近い議案がある分野から順に、分野ごとに each 件まで。"""
     gs: dict = {}
     for it, sm in life_picks(s, len(s["items"])):
-        if it["kind"] not in ("議案", "請願") or "職員の給料" in sm["headline"] or "ボーナス" in sm["headline"]:
+        if it["kind"] not in ("議案", "請願") or re.search("職員の(給料|人件費)|ボーナス", sm["headline"]):
             continue
         fs = photo_order(tags_for(item_text({**it, "title": ""}, {"headline": sm["headline"]}))["fields"], it["title"] + sm["headline"])
         if fs:
             gs.setdefault(fs[0], []).append((it, sm))
-    return [(f, xs[:each], len(xs)) for f, xs in list(gs.items())[:n]]
+    # 分野の順番は決めておく（暮らしに近いものから。予算は最後）。どの定例会も同じ
+    order = ["子育て・教育", "福祉・医療", "まちづくり・道路", "防災・消防", "環境・ごみ", "施設・工事", "産業・農業", "議会・行政のしくみ", "人事・表彰", "予算・決算"]
+    fs = sorted(gs, key=lambda f: order.index(f) if f in order else len(order))
+    if len(fs) > n and "予算・決算" in fs:  # 予算は数が多いので、最後の1枠に必ず出す
+        fs = [f for f in fs if f != "予算・決算"][:n - 1] + ["予算・決算"]
+    return [(f, gs[f][:each], len(gs[f])) for f in fs[:n]]
 
 
 def big_card(s: dict, it: dict, sm: dict, used: set) -> str:
