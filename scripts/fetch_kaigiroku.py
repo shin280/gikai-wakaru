@@ -62,17 +62,18 @@ def main() -> int:
     only = set(sys.argv[2:])
     out.mkdir(parents=True, exist_ok=True)
     get(BASE)
-    for sp in sorted((ROOT / "data" / "sessions").glob("*.json")):
-        sess = json.loads(sp.read_text(encoding="utf-8"))
-        key, y, m = sess["key"], sess["year"], sess["month"]
-        if only and key not in only:
-            continue
+    keys = {p.stem for p in (ROOT / "data" / "sessions").glob("*.json")}
+    # まだサイトに無い回（臨時会など）も、キーを指定すれば取れる
+    for key in sorted(only or keys):
+        y, m = map(int, key.split("-"))
+        # 定例会は3・6・9・12月。ほかの月は臨時会
+        kind = "定例会" if m % 3 == 0 else "臨時会"
         d = out / key
         d.mkdir(parents=True, exist_ok=True)
         reiwa = y - 2018
         start, end = window(y, m)
         index = []
-        for cab in CABINETS:
+        for cab in CABINETS if kind == "定例会" else ["hon"]:
             # 一覧は1ページ10件まで。新しい順と古い順の両方を見て、20件まで拾う（1つの定例会の本会議は20件に収まる）
             for order in ("desc", "asc"):
                 url = f"{BASE}100000?Template=list&QueryType=new&CabinetName={cab}&TermStart={start}&TermEnd={end}&ListOrder={order}"
@@ -81,8 +82,8 @@ def main() -> int:
                     t = nz(a.get_text(" "))
                     if "Template=document" not in a["href"] or "本文" not in t:
                         continue
-                    if cab == "hon" and f"令和{reiwa}年{m}月定例会" not in t:
-                        continue  # 臨時会などは除く
+                    if cab == "hon" and f"令和{reiwa}年{m}月{kind}" not in t:
+                        continue  # ほかの回は除く
                     doc_url = re.sub(r"dbsr\.jp/\d+\?", "dbsr.jp/100000?", urljoin(BASE, a["href"].split("#")[0]))
                     if any(x["url"] == doc_url for x in index):
                         continue
