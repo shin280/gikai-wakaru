@@ -255,3 +255,4 @@ main>section.san{margin-top:44px}.allbtn a{display:inline-block;padding:12px 34p
 @media(min-width:900px){.tr{padding:26px 32px 28px;min-height:270px;margin-top:64px}.tr .hcat{width:52px;top:-59px;right:32px}.trp{font-size:30px}.gbtn{align-self:flex-start;padding:13px 30px}}
 .htop .nw{display:inline-block}
 .tbl th+th.nw{text-align:right}.tbl th+th.nw:not(:last-child){padding-right:8px}
+.kh:has(+.san) .formal{padding-right:58px}
