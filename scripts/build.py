@@ -949,7 +949,7 @@ def photo_order(fields, text: str) -> list:
     first = None
     if "功労者" in text or "副市長" in text or ("委員" in text and any(w in text for w in ("選ぶこと", "推薦すること"))):
         first = "人事・表彰"
-    elif "市のふだんの予算" in text or "一般会計" in text:
+    elif "一般会計" in text:
         first = "予算・決算"
     return [first] + [f for f in fs if f != first] if first else fs
 
@@ -1564,7 +1564,7 @@ def term_story(t, sessions) -> str:
 <p class="src">出典：<a href="{e(mf['source']['url'])}">{e(mf['source']['title'])}（平塚市議会会議録）</a></p></section>"""
     if t[0] == "債務負担行為":
         return f"""<section>{h2('平塚市での例', 'Examples')}
-<p>来年度より先に払うお金を、先に議会で決めておくものです。平塚市は令和8年12月定例会の<a href="../b/2026-12-gian-115.html">議案第115号（市のふだんの予算の補正）</a>で、次のような約束の枠を決めました。</p>
+<p>来年度より先に払うお金を、先に議会で決めておくものです。平塚市は令和8年12月定例会の<a href="../b/2026-12-gian-115.html">議案第115号（一般会計の補正予算）</a>で、次のような約束の枠を決めました。</p>
 <table class="tbl"><tr><th>何の約束か</th><th class="nw">金額</th></tr>
 <tr><td>北・西・南図書館の管理を5年間任せる（<a href="../b/2026-12-gian-113.html">議案第113号</a>）</td><td class="nw">9億1,011万4千円</td></tr>
 <tr><td>可燃ごみを集めて運ぶ</td><td class="nw">5億9,490万円</td></tr>
@@ -1598,7 +1598,7 @@ def render_term(t, sessions) -> str:
 
 
 AMT_RE = re.compile(r"(?:[\d,]+億)?[\d,]+万円|[\d,]+億円")
-ACCOUNTS = [("一般会計", "ふだんの予算"), ("競輪事業特別会計", "競輪"), ("国民健康保険事業特別会計", "国民健康保険"), ("水産物地方卸売市場事業特別会計", "魚の卸売市場"),
+ACCOUNTS = [("一般会計", "市の予算（一般会計）"), ("競輪事業特別会計", "競輪"), ("国民健康保険事業特別会計", "国民健康保険"), ("水産物地方卸売市場事業特別会計", "魚の卸売市場"),
             ("介護保険事業特別会計", "介護保険"), ("後期高齢者医療事業特別会計", "75歳以上の医療保険"), ("病院事業会計", "市民病院"), ("下水道事業会計", "下水道")]
 
 
