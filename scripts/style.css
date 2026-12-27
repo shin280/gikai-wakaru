@@ -253,4 +253,5 @@ main>section.san{margin-top:44px}.allbtn a{display:inline-block;padding:12px 34p
 .tr .hcat{display:block;position:absolute;right:22px;top:-50px;width:44px;height:auto;margin:0;padding:0}
 .trk{font-weight:700}.tro{font-family:inherit;font-size:14px;color:var(--sub)}.trp{font-size:22px;line-height:1.45}.trr{margin:10px 0 16px}.gbtn{margin-top:auto;align-self:stretch;padding:13px 18px;font-size:16px}
 @media(min-width:900px){.tr{padding:26px 32px 28px;min-height:270px;margin-top:64px}.tr .hcat{width:52px;top:-59px;right:32px}.trp{font-size:30px}.gbtn{align-self:flex-start;padding:13px 30px}}
-.nw{display:inline-block}
+.htop .nw{display:inline-block}
+.tbl th+th.nw{text-align:right}.tbl th+th.nw:not(:last-child){padding-right:8px}

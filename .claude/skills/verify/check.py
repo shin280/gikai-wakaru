@@ -187,7 +187,7 @@ def browser(index, extra):
     SHOTS.mkdir(parents=True, exist_ok=True)
     bad = next((d["u"] for d in index if d["r"] in ("否決", "不採択", "不同意", "不承認", "不認定")), None)
     plain = next((d["u"] for d in index if not d["h"]), None)
-    pages = list(dict.fromkeys(["index.html", "giin.html", "about.html", index[-1]["u"], *filter(None, (bad, plain)), *extra]))
+    pages = list(dict.fromkeys(["index.html", "giin.html", "about.html", "suji.html", "shikumi.html", "nendo/index.html", index[-1]["u"], *filter(None, (bad, plain)), *extra]))
     with sync_playwright() as pw:
         exe = next((c for c in ("/usr/bin/google-chrome", "/usr/bin/chromium") if os.path.exists(c)), None)
         b = pw.chromium.launch(executable_path=exe, args=["--no-sandbox"])
@@ -204,6 +204,8 @@ def browser(index, extra):
             w = pg.evaluate("document.documentElement.scrollWidth - innerWidth")
             if w > 1:
                 ng(f"{u}: スマホの幅で横に{w}pxはみ出す")
+            if pg.evaluate("[...document.querySelectorAll('td,th')].some(e => !['table-cell', 'none'].includes(getComputedStyle(e).display))"):
+                ng(f"{u}: 表のマスの並びが崩れている")
             pg.screenshot(path=SHOTS / (u.replace("/", "_") + ".png"))
             if pg.locator("#b-detail").count():
                 pg.click("#b-detail")
