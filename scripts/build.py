@@ -606,11 +606,11 @@ def render_bill(s: dict, it: dict, sm: dict | None) -> str:
     else:
         explain = '<div class="ai">この議案のわかりやすい説明はまだありません。件名と賛否、討論だけを載せています。</div>'
     body = f"""
+{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 <div class="meta">{badge(it['result'])}<span class="tag">{e(s['name'])}</span></div>
 <h1 class="easy">{nb(headline)}</h1><p class="detail h1">{e(sm_.get('headline_detail') or headline)}</p>
 <div class="kh">{ba_html(it, sm)}</div>
 {glance_html(s, it, sm)}
-{hero_photo(t["fields"], "../", s["key"] + it["id"], it["title"] + (sm_.get("headline") or ""))}
 {explain}
 {f'<section class="mainsec">{h2('何が決まったの？','What was decided')}{pts}{PC_NOTE if 'class="pc"' in pts else ''}</section>' if pts else ''}
 <div class="rest">
@@ -788,6 +788,32 @@ def life_picks(s: dict, n: int = 4) -> list:
     return out
 
 
+def field_groups(s: dict, n: int = 5, each: int = 3) -> list:
+    """トップに出す、分野ごとの議案。暮らしに近い議案がある分野から順に、分野ごとに each 件まで。"""
+    gs: dict = {}
+    for it, sm in life_picks(s, len(s["items"])):
+        if it["kind"] not in ("議案", "請願") or "職員の給料" in sm["headline"] or "ボーナス" in sm["headline"]:
+            continue
+        fs = photo_order(tags_for(item_text({**it, "title": ""}, {"headline": sm["headline"]}))["fields"], it["title"] + sm["headline"])
+        if fs:
+            gs.setdefault(fs[0], []).append((it, sm))
+    return [(f, xs[:each], len(xs)) for f, xs in list(gs.items())[:n]]
+
+
+def big_card(s: dict, it: dict, sm: dict, used: set) -> str:
+    """写真つきの大きいカード。"""
+    first = ((sm.get("points") or [{}])[0].get("easy") or "").split("。")[0]
+    tags = "".join(f"<span>{e(f)}</span>" for f in tags_for(item_text(it, sm))["fields"][:3])
+    return (f'<a class="bc" href="b/{s["key"]}-{bill_slug(it["id"])}.html">{photo_html(it["title"] + sm["headline"], "", used)}<span class="bcb"><span class="h">{nb(sm["headline"])}</span>'
+            f'<span class="bm">{badge(it["result"])}<span class="kd">{e(it["label"])}</span></span>{f"<span class=\"x\">{e(first)}。</span>" if first else ""}<span class="tgs">{tags}</span></span></a>')
+
+
+def small_card(s: dict, it: dict, sm: dict, used: set) -> str:
+    """見出しと小さい写真のカード。"""
+    return (f'<a class="sc" href="b/{s["key"]}-{bill_slug(it["id"])}.html"><span class="scb"><span class="h">{nb(sm["headline"])}</span>'
+            f'<span class="bm">{badge(it["result"])}<span class="kd">{e(it["label"])}</span></span></span>{photo_html(it["title"] + sm["headline"], "", used)}</a>')
+
+
 def render_index(sessions: list[dict], last_checked: str) -> str:
     rows = ""
     older_rows = ""
@@ -855,15 +881,29 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
         now_bar = f'<a class="nowbar" href="kore.html"><b>いま開かれています</b><span>{e(re.sub(r"^.*年", "", up["name"]))}は{e(st["last"])}に採決</span></a>'
     elif st.get("before"):
         now_bar = f'<a class="nowbar" href="kore.html"><b>もうすぐ始まります</b><span>{e(re.sub(r"^.*年", "", up["name"]))}は{e(st["first"])}から</span></a>'
-    body = f"""{now_bar}<div class="hero"><div class="htop"><h1><span class="grad">猫でもわかる</span><wbr>平塚市議会</h1>
-<p class="lead">議会って難しい言葉ばかり。<br>だから、猫でもわかる言葉に直しました。</p><img class="hcat" src="cat-body-sm.png" alt="" width="256" height="400">
-<div class="sbox" id="find"><label for="q">決まったことを探す</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="例：公民館、保育、補聴器" autocomplete="off"><a href="#fields">地区や分野からも探せます</a></div></div>
-{hero}</div>
+    last = sessions[0] if sessions else None
+    if st.get("in"):
+        stat, line, when = "開会中", f'{up["name"]}が開かれています', up.get("kaiki", "")
+    elif st.get("before"):
+        stat, line, when = "閉会中", f'次は{up["name"]}です', up.get("kaiki", "")
+    else:
+        stat, line, when = "閉会中", (f'{last["name"]}は終わりました' if last else ""), (up.get("kaiki", "") if up and last and up["name"] == last["name"] else "")
+    fcnt = {f: sum(1 for d in idx if f in d["f"]) for f in fields}
+    fchips = "".join(f'<button type="button" class="fbtn" data-f="{e(f)}">{e(f)}<small>{fcnt[f]}</small></button>' for f in sorted(fields, key=lambda f: -fcnt[f]))
+    used_g: set = set()
+    groups = ""
+    for f, xs, tot_f in (field_groups(last) if last else []):
+        groups += f'<section class="grp">{h2(f, "")}<p class="muted">{e(last["name"])}で{tot_f}件</p><div class="gcs">{big_card(last, *xs[0], used_g)}<div class="scs">{"".join(small_card(last, *x, used_g) for x in xs[1:])}</div></div></section>'
+    if groups:
+        groups += f'<p class="allbtn"><a href="s/{e(last["key"])}.html">{e(last["name"])}の{len(last["items"])}件をすべて見る</a></p>'
+    body = f"""<div class="htop"><h1>平塚市議会で決まったことを、<wbr>猫でもわかる言葉で。</h1><img class="hcat" src="cat-sit-sm.png" alt=""></div>
+<a class="now{' on' if st.get('in') else ''}" href="{'kore.html' if st.get('in') or st.get('before') else 's/' + e(last['key']) + '.html'}"><span class="nl">いま、議会は<b>{stat}</b></span><span class="nt">{e(line)}</span><span class="nd">{e(when)}</span></a>
+<div class="fscroll" aria-label="分野"><div class="fbtns">{fchips}</div></div>
+<div class="sbox" id="find"><input id="q" class="search" type="search" enterkeyhint="search" placeholder="議案を探す（例：公民館、保育）" aria-label="決まったことを探す" autocomplete="off"></div>
 <div id="results" aria-live="polite"></div>
 <div id="latest">
-{f'<section>{h2('最近決まったこと','Latest')}<div class="cards lead">{cards}</div>{more}</section>' if cards else ''}
-<section id="fields">{h2('地区や分野から探す', 'Find')}<h3>住んでいる地区</h3><div class="chips">{achips}</div>
-<h3>気になる分野</h3><div class="fbtns">{chips}</div>
+{groups}
+<section id="fields">{h2('住んでいる地区から探す', 'Find')}<div class="chips">{achips}</div>
 <label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
 {upc}
 <section id="sessions">{h2('これまでの' + str(total) + '件', 'Sessions')}<p>{len(sessions)}回の定例会で扱われた{total}件を、1件1マスで並べました。賛否が議会だよりに載っている{un_ + ag_}件のうち、{un_}件は全会一致、<a href="wareta.html">{ag_}件は反対がありました</a>。</p>
@@ -871,7 +911,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 {about_sec}
 <section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="shikumi.html"><b>議会のしくみ</b><span>定例会の流れ、委員会、議案の決まり方</span></a><a class="card" href="nendo/index.html"><b>年度ごとのまとめ</b><span>その年度の予算・新しい条例・請願</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
 </div>
-<p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}{GACHA_JS}"""
+<p class="muted">最終確認：{e(last_checked)}</p>{SEARCH_JS}"""
     (OUT / "search.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     ogp.make(OUT / "og" / "index.png", "議会って難しい言葉ばかり。だから、猫でもわかる言葉に直しました。", "平塚市議会で決まったこと・会派ごとの賛否")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": f"{SITE_URL}/", "inLanguage": "ja",
