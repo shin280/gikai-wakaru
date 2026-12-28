@@ -293,6 +293,69 @@
       "label": "請願第4号",
       "title": "子どもたちにゆたかな学びを保障するために、教職員定数改善と教育予算の増額、義務教育費国庫負担制度の堅持・拡充を求める請願",
       "result": "採択"
+    },
+    {
+      "id": "報告3",
+      "kind": "報告",
+      "number": 3,
+      "sub": null,
+      "label": "報告第3号",
+      "title": "専決処分の報告について",
+      "result": null
+    },
+    {
+      "id": "報告4",
+      "kind": "報告",
+      "number": 4,
+      "sub": null,
+      "label": "報告第4号",
+      "title": "継続費の逓次繰越しの報告について",
+      "result": null
+    },
+    {
+      "id": "報告5",
+      "kind": "報告",
+      "number": 5,
+      "sub": null,
+      "label": "報告第5号",
+      "title": "繰越明許費の繰越しの報告について",
+      "result": null
+    },
+    {
+      "id": "報告6",
+      "kind": "報告",
+      "number": 6,
+      "sub": null,
+      "label": "報告第6号",
+      "title": "事故繰越しの報告について",
+      "result": null
+    },
+    {
+      "id": "報告7",
+      "kind": "報告",
+      "number": 7,
+      "sub": null,
+      "label": "報告第7号",
+      "title": "公営企業会計予算繰越しの報告について",
+      "result": null
+    },
+    {
+      "id": "報告8",
+      "kind": "報告",
+      "number": 8,
+      "sub": null,
+      "label": "報告第8号",
+      "title": "公益財団法人平塚市まちづくり財団の経営状況について",
+      "result": null
+    },
+    {
+      "id": "報告9",
+      "kind": "報告",
+      "number": 9,
+      "sub": null,
+      "label": "報告第9号",
+      "title": "公益財団法人平塚市生きがい事業団の経営状況について",
+      "result": null
     }
   ]
 }

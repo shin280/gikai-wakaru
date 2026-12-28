@@ -221,6 +221,42 @@
       "label": "議案第81号",
       "title": "功労者の表彰について",
       "result": "可決"
+    },
+    {
+      "id": "報告13",
+      "kind": "報告",
+      "number": 13,
+      "sub": null,
+      "label": "報告第13号",
+      "title": "専決処分の報告について",
+      "result": null
+    },
+    {
+      "id": "報告10",
+      "kind": "報告",
+      "number": 10,
+      "sub": null,
+      "label": "報告第10号",
+      "title": "継続費の精算報告について",
+      "result": null
+    },
+    {
+      "id": "報告11",
+      "kind": "報告",
+      "number": 11,
+      "sub": null,
+      "label": "報告第11号",
+      "title": "健全化判断比率について",
+      "result": null
+    },
+    {
+      "id": "報告12",
+      "kind": "報告",
+      "number": 12,
+      "sub": null,
+      "label": "報告第12号",
+      "title": "公営企業の資金不足比率について",
+      "result": null
     }
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "headline": "中央公民館の駐車場で市の車が起こした事故で、市が7万1,940円を払うことを報告",
+  "points": [
+    {
+      "title": "止まっていた車にぶつかった",
+      "easy": "令和7年9月、市の職員が運転する車が中央公民館の駐車場でバックしたとき、止まっていた車に当たって壊しました。市が修理代の7万1,940円を払います。",
+      "detail": "令和7年9月5日。行政総務課職員の運転する小型貨物車。賠償金（修繕料）71,940円。",
+      "amount": "7万1,940円"
+    }
+  ],
+  "why": [
+    "議会が前もって市長に任せた範囲の損害賠償なので、市長が先に決め（専決処分）、議会に報告しています。議会の議決はありません。"
+  ],
+  "unknowns": [],
+  "sources": [
+    {
+      "title": "平塚市 6月定例市長記者会見「令和8年6月市議会定例会の提出案件」",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/press/page02_e00001_03213.html"
+    },
+    {
+      "title": "平塚市議会 令和8年の議決状況",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02383.html"
+    },
+    {
+      "title": "平塚市議会 会議録「令和8年6月定例会（第1日）本文」市長の提案説明",
+      "url": "https://www.city.hiratsuka.kanagawa.dbsr.jp/100000?Template=document&Id=2696"
+    },
+    {
+      "title": "平塚市「令和8年6月定例会 提出議案」（議案書PDF）",
+      "url": "https://www.city.hiratsuka.kanagawa.jp/common/200202824.pdf"
+    }
+  ]
+}
