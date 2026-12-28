@@ -523,5 +523,39 @@
    "file": "200173732.txt",
    "from": "archive"
   }
+ ],
+ "2025-05": [
+  {
+   "label": "提出議案（PDF2MB）",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/common/200179034.pdf",
+   "file": "200179034.txt"
+  },
+  {
+   "label": "令和6年度3月専決平塚市一般会計特別会計・公営企業会計補正予算及び予算に関する説明書（PDF842KB)",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/common/200179036.pdf",
+   "file": "200179036.txt"
+  },
+  {
+   "label": "提出追加議案（PDF107KB)",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/common/200179399.pdf",
+   "file": "200179399.txt"
+  }
+ ],
+ "2026-05": [
+  {
+   "label": "提出議案（PDF629KB）",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/common/200201285.pdf",
+   "file": "200201285.txt"
+  },
+  {
+   "label": "令和7年度3月専決平塚市一般会計特別会計補正予算及び予算に関する説明書（PDF3MB)",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/common/200201286.pdf",
+   "file": "200201286.txt"
+  },
+  {
+   "label": "令和8年度5月平塚市一般会計補正予算及び予算に関する説明書（PDF860KB)",
+   "url": "https://www.city.hiratsuka.kanagawa.jp/common/200201287.pdf",
+   "file": "200201287.txt"
+  }
  ]
 }
