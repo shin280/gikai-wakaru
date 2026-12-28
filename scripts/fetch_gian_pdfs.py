@@ -27,7 +27,7 @@ out.mkdir(parents=True, exist_ok=True)
 cur, items = None, []
 for el in soup.find_all(re.compile("^(h[1-6]|a)$")):
     if el.name != "a":
-        m = re.search(r"令和(\d+)年(\d+)月定例会", el.get_text().translate(str.maketrans("０１２３４５６７８９", "0123456789")))
+        m = re.search(r"令和(\d+)年(\d+)月(?:定例会|臨時会)", el.get_text().translate(str.maketrans("０１２３４５６７８９", "0123456789")))
         cur = f"{2018 + int(m[1])}-{int(m[2]):02d}" if m else None
     elif cur and el.get("href", "").lower().endswith(".pdf"):
         items.append((cur, el.get_text(" ", strip=True), requests.compat.urljoin(BILLS_URL, el["href"])))
