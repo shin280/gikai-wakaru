@@ -146,7 +146,7 @@ def main() -> int:
         print(f"提出議案ページの取得に失敗: {e}", file=sys.stderr)
         pdfs = []
 
-    key = f"{parsed['year']}-{parsed['month']:02d}" + ("" if parsed["kind"] == "定例会" else "-rinji")
+    key = f"{parsed['year']}-{parsed['month']:02d}" + ("-rinji" if parsed["kind"] == "臨時会" and parsed["month"] % 3 == 0 else "")  # 5月などの臨時会は 2026-05 の形
     path = DATA / "sessions" / f"{key}.json"
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 

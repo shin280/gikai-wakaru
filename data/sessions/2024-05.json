@@ -1,0 +1,73 @@
+{
+  "key": "2024-05",
+  "name": "令和6年5月臨時会",
+  "year": 2024,
+  "month": 5,
+  "source": "https://www.city.hiratsuka.kanagawa.jp/gikai/page-c_02366.html",
+  "pdfs": [],
+  "items": [
+    {
+      "id": "議案38",
+      "kind": "議案",
+      "number": 38,
+      "sub": null,
+      "label": "議案第38号",
+      "title": "専決処分の承認について〔平塚市市税条例の一部を改正する条例〕",
+      "result": "承認"
+    },
+    {
+      "id": "議案39",
+      "kind": "議案",
+      "number": 39,
+      "sub": null,
+      "label": "議案第39号",
+      "title": "専決処分の承認について〔令和5年度平塚市一般会計補正予算〕",
+      "result": "承認"
+    },
+    {
+      "id": "議案40",
+      "kind": "議案",
+      "number": 40,
+      "sub": null,
+      "label": "議案第40号",
+      "title": "専決処分の承認について〔令和5年度平塚市競輪事業特別会計補正予算〕",
+      "result": "承認"
+    },
+    {
+      "id": "議案41",
+      "kind": "議案",
+      "number": 41,
+      "sub": null,
+      "label": "議案第41号",
+      "title": "専決処分の承認について〔令和5年度平塚市後期高齢者医療事業特別会計補正予算〕",
+      "result": "承認"
+    },
+    {
+      "id": "議案42",
+      "kind": "議案",
+      "number": 42,
+      "sub": null,
+      "label": "議案第42号",
+      "title": "専決処分の承認について〔令和5年度平塚市病院事業会計補正予算〕",
+      "result": "承認"
+    },
+    {
+      "id": "議案43",
+      "kind": "議案",
+      "number": 43,
+      "sub": null,
+      "label": "議案第43号",
+      "title": "専決処分の承認について〔令和5年度平塚市下水道事業会計補正予算〕",
+      "result": "承認"
+    },
+    {
+      "id": "報告2",
+      "kind": "報告",
+      "number": 2,
+      "sub": null,
+      "label": "報告第2号",
+      "title": "専決処分の報告について",
+      "result": null
+    }
+  ]
+}
