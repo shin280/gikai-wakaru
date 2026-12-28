@@ -135,7 +135,7 @@ def write_llms(sessions):
 
 > 平塚市議会（神奈川県平塚市）で可決・否決されたこと、会派ごとの賛否を、市の公開資料をもとに、中学生にもわかる言葉で説明しているサイトです。運営は元島しん（平塚市議会議員）。説明はプログラムとAIで市の資料から作っています。正確な内容は各ページの「元の資料」（平塚市の公式資料）で確かめてください。
 
-- 掲載範囲：{sessions[-1]['name'] if sessions else ''}から{sessions[0]['name'] if sessions else ''}まで、{len(sessions)}回の定例会、{sum(len(x['items']) for x in sessions)}件
+- 掲載範囲：{sessions[-1]['name'] if sessions else ''}から{sessions[0]['name'] if sessions else ''}まで、{kaisu(sessions)}、{sum(len(x['items']) for x in sessions)}件
 - 会派ごとの賛否は、すべての会派を同じ形で、「ひらつか議会だより」の記載のとおりに載せています
 - 更新：毎日、平塚市議会の「議決結果」のページを確かめて自動で更新
 
@@ -356,6 +356,16 @@ def render_votes(s: dict, it: dict) -> str:
 <p class="muted">賛否は「{e(src['title'])}」の審議結果一覧によります。{f"所属議員は市議会の会派構成のページ（{e(mu)}時点）によります。会派の人数は議会だよりの記載と一致していますが、採決のときと違う場合があります。" if show_members else "この定例会のときの会派構成は今と違うため、所属議員の名前は載せていません。"}</p></section>"""
 
 
+def kaisu(sessions) -> str:
+    """「17回の定例会と4回の臨時会」のように、載せている会議の回数を書く。"""
+    rin = sum(1 for s in sessions if "臨時会" in s["name"])
+    return f"{len(sessions) - rin}回の定例会" + (f"と{rin}回の臨時会" if rin else "")
+
+
+# 前の住所を開いた人を、新しい住所へ送る（令和5年5月臨時会の議案は、前は6月定例会に入れていた）
+MOVED = {f"b/2023-06-{x}.html": f"b/2023-05-{x}.html" for x in [f"gian-{n}" for n in range(26, 33)] + ["kaigian-1"]}
+
+
 def load_sessions() -> list[dict]:
     ss = [json.loads(p.read_text(encoding="utf-8")) for p in (DATA / "sessions").glob("*.json")]
     # 提出予定議案だけ出ていて、まだ何も採決されていない定例会は「これから決まること」に出す
@@ -386,8 +396,8 @@ def item_text(it: dict, sm: dict | None) -> str:
     if sm:
         parts += [sm.get("headline", ""), sm.get("headline_detail", "")]
         parts += [p.get("easy", "") + p.get("detail", "") for p in sm.get("points", [])]
-    # 委員会の名前（環境厚生など）、「電波障害」、職員の所属の「介護保険課」で、ちがう分野に入らないようにする
-    return ("和解 " if "和解契約" in it["title"] else "") + re.sub(r"(?:総務経済|環境厚生|教育民生|都市建設|予算決算)?常任委員(?:会|長)|電波障害|音達障害|介護保険課|システム障害|河内川|和解契約の締結", "", " ".join(parts))
+    # 委員会の名前（環境厚生など）、「電波障害」、職員の所属の「介護保険課」、税の名前（環境性能割など）で、ちがう分野に入らないようにする
+    return ("和解 " if "和解契約" in it["title"] else "") + re.sub(r"(?:総務経済|環境厚生|教育民生|都市建設|予算決算)?常任委員(?:会|長)|電波障害|音達障害|介護保険課|システム障害|河内川|環境性能割?|森林環境(?:譲与)?税|改修特別特定建築物|和解契約の締結", "", " ".join(parts))
 
 
 def amount_label(it: dict) -> str:
@@ -545,7 +555,7 @@ def also_read_html(u: str) -> str:
             if len(picked) >= 3:
                 break
             if d not in picked and d["k"] == me["k"]:
-                picked.append(d); why[d["u"]] = "同じ定例会"
+                picked.append(d); why[d["u"]] = "同じ会議"
     if not picked:
         return ""
     cards = "".join(f'<a class="card" href="../{e(d["u"])}"><span class="no">{e(why[d["u"]])}</span><span class="h">{nb(d["h"])}</span><span class="no">{e(d["s"])} {e(d["l"])}</span></a>' for d in picked)
@@ -912,7 +922,7 @@ def render_index(sessions: list[dict], last_checked: str) -> str:
 <section id="fields">{h2('住んでいる地区から探す', 'Find')}<div class="chips">{achips}</div>
 <label class="onlybox"{' hidden' if explained == total else ''}><input type="checkbox" id="onlyq" checked><span>説明があるものだけ</span></label></section>
 {upc}
-<section id="sessions">{h2('これまでの' + str(total) + '件', 'Sessions')}<p>{len(sessions)}回の定例会で扱われた{total}件を、1件1マスで並べました。賛否が議会だよりに載っている{un_ + ag_}件のうち、{un_}件は全会一致、<a href="wareta.html">{ag_}件は反対がありました</a>。</p>
+<section id="sessions">{h2('これまでの' + str(total) + '件', 'Sessions')}<p>{kaisu(sessions)}で扱われた{total}件を、1件1マスで並べました。賛否が議会だよりに載っている{un_ + ag_}件のうち、{un_}件は全会一致、<a href="wareta.html">{ag_}件は反対がありました</a>。</p>
 <ul class="maplg"><li><i class="sq a"></i><span>反対があった</span></li><li><i class="sq"></i><span>全会一致</span></li><li><i class="sq r"></i><span>採決なし・記載なし</span></li></ul>{rows or '<p>まだデータがありません。</p>'}</section>
 {about_sec}
 <section>{h2('もっと知る', 'More')}<div class="cards more"><a class="card" href="giin.html"><b>議員と会派</b><span>{gf['total']}人の議員と、会派ごとの顔ぶれ</span></a><a class="card" href="sanka.html"><b>議会に参加する</b><span>傍聴・ネット中継・請願の出し方</span></a><a class="card" href="yogo.html"><b>議会の言葉の説明</b><span>専決処分、補正予算などの意味</span></a><a class="card" href="shikumi.html"><b>議会のしくみ</b><span>定例会の流れ、委員会、議案の決まり方</span></a><a class="card" href="nendo/index.html"><b>年度ごとのまとめ</b><span>その年度の予算・新しい条例・請願</span></a><a class="card" href="suji.html"><b>数字で見る</b><span>全会一致の割合、予算の移り変わり</span></a><a class="card" href="wareta.html"><b>賛否が分かれた議案</b><span>反対があった議案の一覧</span></a><a class="card" href="t/index.html"><b>テーマから探す</b><span>国民健康保険、給食、下水道など</span></a></div></section>
@@ -1666,11 +1676,11 @@ def render_suji(sessions) -> str:
     pet_txt = "、".join(f"{k}{v}件" for k, v in sorted(pres.items(), key=lambda x: -x[1]))
     first, last = sessions[-1]["name"], sessions[0]["name"]
     body = f"""<h1>数字で見る平塚市議会</h1>
-<p class="muted">このサイトに載せている{e(first)}から{e(last)}までの{len(sessions)}回の定例会を、数字でまとめました。もとの数字は、平塚市議会の「議決結果」と「ひらつか議会だより」、各議案の資料です。数え方はページの下に書いています。</p>
+<p class="muted">このサイトに載せている{e(first)}から{e(last)}までの{kaisu(sessions)}を、数字でまとめました。もとの数字は、平塚市議会の「議決結果」と「ひらつか議会だより」、各議案の資料です。数え方はページの下に書いています。</p>
 <div class="stats"><div class="stat"><b class="grad">{tot}<small>件</small></b><span>議決・報告</span></div><div class="stat"><b class="grad">{pct}<small>%</small></b><span>全会一致の割合</span></div><div class="stat"><b class="grad">{len(pet)}<small>件</small></b><span>請願</span></div></div>
-<section>{h2('定例会ごとの件数', 'By session')}<table class="tbl"><tr><th>定例会</th><th class="nw">件数</th><th class="nw">全会一致</th><th>反対が<wbr>あったもの</th></tr>{rows}</table>
+<section>{h2('会議ごとの件数', 'By session')}<table class="tbl"><tr><th>会議</th><th class="nw">件数</th><th class="nw">全会一致</th><th>反対が<wbr>あったもの</th></tr>{rows}</table>
 <p><a href="wareta.html">反対があった{tot_ag}件の一覧を見る</a></p>
-<p class="muted">「全会一致」「反対があったもの」は、会派ごとの賛否が「ひらつか議会だより」に載っている議案だけを数えています（合わせて{tot_v}件。全会一致{tot_un}件、反対があったもの{tot_ag}件）。「—」は、議会だよりがまだ出ていない定例会です。</p></section>
+<p class="muted">「全会一致」「反対があったもの」は、会派ごとの賛否が「ひらつか議会だより」に載っている議案だけを数えています（合わせて{tot_v}件。全会一致{tot_un}件、反対があったもの{tot_ag}件）。「—」は、会派ごとの賛否の表がない会議です（議会だよりがまだ出ていない定例会と、臨時会）。</p></section>
 <section>{h2('結果の内訳', 'Results')}<table class="tbl"><tr><th>結果</th><th>件数</th></tr>{res_rows}</table>
 <p class="muted">結果の呼び方は議案の種類で変わります（<a href="y/議決の呼び方.html">議決の呼び方</a>）。</p></section>
 <section>{h2('当初予算の移り変わり', 'Budget')}<p>毎年3月の定例会で決める、1年分の予算（当初予算）の額です。年度の途中で増やしたり減らしたりした分（補正予算）は入っていません。</p>
@@ -1681,7 +1691,7 @@ def render_suji(sessions) -> str:
 <section>{h2('年度ごとに見る', 'By year')}<p><a href="nendo/index.html">年度ごとのまとめ</a>　<a href="shikumi.html">議会のしくみ</a></p></section>
 <section>{h2('数え方', 'How')}<p>件数は、市議会の「議決結果」に載っている議案・報告・請願などを1件ずつ数えています。全会一致かどうかは、「ひらつか議会だより」の会派ごとの賛否の表で、反対した会派や議員が1つもないものを全会一致としています。</p></section>"""
     return page("数字で見る平塚市議会", body, path="suji.html",
-                desc=f"平塚市議会の{len(sessions)}回の定例会を数字で。議決{tot}件、全会一致の割合{pct}%、当初予算の移り変わり（一般会計・国民健康保険・下水道など）、請願{len(pet)}件の結果。",
+                desc=f"平塚市議会の{kaisu(sessions)}を数字で。議決{tot}件、全会一致の割合{pct}%、当初予算の移り変わり（一般会計・国民健康保険・下水道など）、請願{len(pet)}件の結果。",
                 ld=[crumbs(("数字で見る平塚市議会", "suji.html"))],
                 full_title=f"数字で見る平塚市議会｜議決の件数・全会一致の割合・予算の移り変わり｜{SITE_NAME}")
 
@@ -1752,16 +1762,16 @@ def render_nendo(fy: int, ss: list, all_fy: list) -> str:
     srows = "".join(f'<tr><td><a href="../s/{s["key"]}.html">{e(s["name"])}</a></td><td class="num">{len(s["items"])}</td></tr>' for s in ss)
     months = {s["month"] for s in ss}
     part = ""
-    if months != {6, 9, 12, 3}:
+    if not {6, 9, 12, 3} <= months:
         miss = "、".join(f"{m}月" for m in (6, 9, 12, 3) if m not in months)
         part = f'<p class="muted">この年度は、{miss}の定例会がこのサイトに載っていません。数字は、載っている定例会だけのものです。</p>'
     vt = f'<div><b>{un}件</b>全会一致</div><div><b>{ag}件</b>反対があったもの</div>' if un + ag else ""
     nav = "".join((f'<b class="chip area">令和{y}年度</b>' if y == fy else f'<a class="chip area" href="令和{y}年度.html">令和{y}年度</a>') for y in all_fy)
     body = f"""<h1>{name}に平塚市議会で決まったこと</h1>
-<p class="muted">{name}（{fy + 2018}年4月から{fy + 2019}年3月）に開かれた定例会の議案・請願などを、種類ごとに並べました。並べ方は機械的で、件名と市議会の「議決結果」の区分だけで分けています。</p>
+<p class="muted">{name}（{fy + 2018}年4月から{fy + 2019}年3月）に開かれた定例会と臨時会の議案・請願などを、種類ごとに並べました。並べ方は機械的で、件名と市議会の「議決結果」の区分だけで分けています。</p>
 {part}
 <div class="role"><div><b>{total}件</b>議案・報告・請願など</div>{vt}</div>
-<section>{h2('定例会', 'Sessions')}<table class="tbl"><tr><th>定例会</th><th>件数</th></tr>{srows}</table></section>
+<section>{h2('定例会と臨時会', 'Sessions')}<table class="tbl"><tr><th>会議</th><th>件数</th></tr>{srows}</table></section>
 {sec('次の年度の当初予算', 'Budget', tosho, '<p>3月の定例会で、次の4月から1年分の予算を決めます。</p>')}
 {sec('一般会計の補正予算', 'Revised budget', hosei, '<p>年度の途中で、予算を増やしたり減らしたりしたものです。</p>')}
 {sec('決算の認定', 'Accounts', kessan, '<p>前の年度のお金の使い方を確かめたものです。</p>')}
@@ -1781,7 +1791,7 @@ def render_nendo_index(groups: dict) -> str:
     rows = "".join(f'<tr><td><a href="令和{y}年度.html">令和{y}年度</a><br><small class="muted">{y + 2018}年4月から{y + 2019}年3月</small></td><td class="num">{len(groups[y])}</td><td class="num">{sum(len(s["items"]) for s in groups[y])}</td></tr>' for y in sorted(groups, reverse=True))
     body = f"""<h1>年度ごとのまとめ</h1>
 <p class="muted">市役所の1年は4月に始まり、次の年の3月に終わります（年度）。年度ごとに、平塚市議会で決まったことをまとめています。</p>
-<table class="tbl"><tr><th>年度</th><th>定例会</th><th>件数</th></tr>{rows}</table>
+<table class="tbl"><tr><th>年度</th><th>会議の回数</th><th>件数</th></tr>{rows}</table>
 <p><a href="../suji.html">数字で見る平塚市議会</a></p>"""
     return page("年度ごとのまとめ", body, depth=1, path="nendo/index.html", desc="平塚市議会で決まったことを、令和4年度からの年度ごとにまとめています。当初予算・補正予算・決算・新しい条例・請願の一覧。",
                 ld=[crumbs(("年度ごとのまとめ", "nendo/index.html"))], full_title=f"平塚市議会で決まったこと 年度ごとのまとめ｜{SITE_NAME}")
@@ -1821,7 +1831,7 @@ def render_shikumi(sessions) -> str:
 <p>市議会は、市民に選ばれた議員が、市の進め方を話し合って決めるところです。条例（市のルール）や予算を<b>決める</b>のが議会、決まったことを<b>実行する</b>のが市長です。議会と市長は、どちらが上ということはなく、対等です。</p>
 <p>平塚市議会の議員は、いま{gf['total']}人です。<a href="giin.html">議員と会派</a></p></section>
 <section>{h2('定例会と臨時会', 'Sessions')}
-<p>決まった時期に開く会議を<a href="y/定例会.html">定例会</a>といいます。平塚市議会では<b>3月・6月・9月・12月の年4回</b>です。このほか、必要なときに臨時会を開きます。</p>
+<p>決まった時期に開く会議を<a href="y/定例会.html">定例会</a>といいます。平塚市議会では<b>3月・6月・9月・12月の年4回</b>です。このほか、必要なときに<a href="y/臨時会.html">臨時会</a>を開きます。このサイトに載せている臨時会は、どれも5月に開かれたものです。</p>
 <p>このサイトに載せている定例会では、1年分の予算（<a href="y/当初予算.html">当初予算</a>）は{m_tosho}の定例会で、前の年度の<a href="y/決算.html">決算</a>は{m_kessan}の定例会で扱われています。</p>{nxt}</section>
 <section>{h2('本会議と委員会', 'Plenary and committees')}
 <p><a href="y/本会議.html">本会議</a>は、議員全員が集まる会議です。議会としての最後の答えは、ここで決めます。</p>
@@ -1893,6 +1903,8 @@ def main():
         for it in s["items"]:
             sm = load_json(summary_path(s["key"], it["id"]))
             (OUT / "b" / f"{s['key']}-{bill_slug(it['id'])}.html").write_text(render_bill(s, it, sm), encoding="utf-8")
+    for a, b in MOVED.items():
+        (OUT / a).write_text(f'<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>ページが移りました｜{SITE_NAME}</title><link rel="canonical" href="{SITE_URL}/{b}"><meta http-equiv="refresh" content="0; url=../{b}"></head><body><h1>ページが移りました</h1><p><a href="../{b}">このページは移りました。新しいページを開く</a></p></body></html>', encoding="utf-8")
     (OUT / "index.html").write_text(render_index(sessions, last), encoding="utf-8")
     (OUT / "about.html").write_text(render_about(), encoding="utf-8")
     (OUT / "yogo.html").write_text(render_glossary(), encoding="utf-8")
