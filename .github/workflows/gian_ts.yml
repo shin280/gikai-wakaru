@@ -12,9 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils && pip install requests
-      - run: python scripts/fetch_gian_ts.py out "${{ inputs.key }}" "${{ inputs.ts }}" "${{ inputs.ids }}"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils && pip install --require-hashes -r requirements/fetch.txt
+      - run: python scripts/fetch_gian_ts.py out "$KEY" "$TS" "$IDS"
+        env:
+          KEY: ${{ inputs.key }}
+          TS: ${{ inputs.ts }}
+          IDS: ${{ inputs.ids }}
       - name: ブランチ kaigiroku-data に保存
         run: |
           git init -q ../kgdata && cd ../kgdata

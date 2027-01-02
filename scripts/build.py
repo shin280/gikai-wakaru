@@ -1,4 +1,6 @@
 """data/ のJSONから静的サイトを site/ に作る。"""
+import hashlib
+import base64
 import html
 import re
 import json
@@ -49,6 +51,16 @@ k.onclick=function(){var on=document.body.classList.toggle('kid');try{localStora
 (function(){var a=document.querySelectorAll('.fgall');for(var i=0;i<a.length;i++)a[i].onclick=function(){var d=this.closest('section').querySelectorAll('details.fg'),op=this.textContent=='すべて開く';for(var j=0;j<d.length;j++)d[j].open=op;this.textContent=op?'すべて閉じる':'すべて開く'}})();
 (function(){var o=document.getElementById('only');if(!o)return;function f(){document.body.classList.toggle('onlysm',o.checked)}o.onchange=f;f()})();
 </script>"""
+
+
+def with_csp(doc: str) -> str:
+    """このページに書いた<script>だけが動くようにする決まり（CSP）を付ける。よそから差し込まれたスクリプトは動かない。"""
+    hashes = sorted({"'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'"
+                     for s in re.findall(r"<script>(.*?)</script>", doc, re.S)})
+    csp = ("default-src 'none'; script-src " + " ".join(hashes) + "; style-src 'unsafe-inline' https://fonts.googleapis.com; "
+           "font-src https://fonts.gstatic.com; img-src 'self' data:; "
+           f"connect-src 'self' {SB_URL}; base-uri 'none'; form-action 'none'")
+    return doc.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin">', 1)
 
 
 PAGES: list = []
@@ -103,13 +115,13 @@ def render_access(sessions) -> str:
 <script>
 (function(){{var T={titles};
 function n(x){{return Number(x).toLocaleString('ja-JP')}}
-function esc(t){{var d=document.createElement('div');d.textContent=t;return d.innerHTML}}
+function esc(x){{return String(x).replace(/[&<>"']/g,function(c){{return'&#'+c.charCodeAt(0)+';'}})}}
 fetch('{SB_URL}/rest/v1/rpc/stats',{{method:'POST',headers:{{apikey:'{SB_KEY}','Content-Type':'application/json'}},body:'{{}}'}}).then(function(r){{return r.json()}}).then(function(d){{
 document.getElementById('c-today').textContent=n(d.today);document.getElementById('c-week').textContent=n(d.week);document.getElementById('c-month').textContent=n(d.month);
 document.getElementById('c-total').textContent='数え始めた日（'+(d.since||'-')+'）からの合計：'+n(d.total)+'回';
 var mx=1;d.daily.forEach(function(x){{if(x.v>mx)mx=x.v}});
 document.getElementById('c-daily').innerHTML=d.daily.length?d.daily.map(function(x){{return '<div class="drow"><span>'+x.d.slice(5).replace('-','/')+'</span><i style="width:'+Math.max(2,x.v/mx*100)+'%"></i><b>'+n(x.v)+'</b></div>'}}).join(''):'<p class="muted">まだ記録がありません。</p>';
-document.getElementById('c-top').innerHTML+=d.top.map(function(x){{var u=x.p==='/'?'index.html':x.p.slice(1);return '<tr><td><a href="'+esc(u)+'">'+esc(T[x.p]||T[(function(){{try{{return decodeURIComponent(x.p)}}catch(e){{return x.p}}}})()]||x.p)+'</a></td><td class="num">'+n(x.v)+'</td></tr>'}}).join('');
+document.getElementById('c-top').innerHTML+=d.top.map(function(x){{var q=x.p;if(!T[q])try{{q=decodeURIComponent(x.p)}}catch(e){{}}var k=Object.prototype.hasOwnProperty.call(T,q)?q:null;return k?'<tr><td><a href="'+(k==='/'?'index.html':k.slice(1).split('/').map(encodeURIComponent).join('/'))+'">'+esc(T[k])+'</a></td><td class="num">'+n(x.v)+'</td></tr>':''}}).join('');
 var L={{google:'Google検索',yahoo:'Yahoo!検索',bing:'Bing検索',duckduckgo:'DuckDuckGo',chatgpt:'ChatGPT',perplexity:'Perplexity',gemini:'Gemini',copilot:'Copilot',x:'X（旧Twitter）',line:'LINE',facebook:'Facebook',instagram:'Instagram',youtube:'YouTube',threads:'Threads',tiktok:'TikTok',note:'note',tubehira:'tubehira.jp',hiratsuka_city:'平塚市のサイト',other:'そのほかのサイト',direct:'ブックマーク・直接入力・アプリなど'}};
 function rows(a){{a=a||[];if(!a.length)return '<tr><td colspan="2" class="muted">まだ記録がありません。</td></tr>';var t=0;a.forEach(function(x){{t+=x.v}});return a.map(function(x){{return '<tr><td>'+esc(L[x.s]||x.s)+'</td><td class="num">'+n(x.v)+'（'+Math.round(x.v/t*100)+'%）</td></tr>'}}).join('')}}
 document.getElementById('c-ref30').innerHTML+=rows(d.refs30);document.getElementById('c-refall').innerHTML+=rows(d.refs);
@@ -207,7 +219,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
     if ld:
         meta += "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
     report = f"https://github.com/{REPO}/issues/new?title=" + e(f"間違いの報告：{title}")
-    return f"""<!DOCTYPE html>
+    return with_csp(f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="google-site-verification" content="bX9xuzsDUPqjxCF-ETKBHsdZ_Mbf1htSMfB1A8gvwQc"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full_title or (title + "｜" + SITE_NAME))}</title><meta name="description" content="{e(desc or title)}">
 {meta}
@@ -227,7 +239,7 @@ def page(title: str, body: str, depth: int = 0, desc: str = "", path: str = "", 
 <p class="fnote">このサイトは、平塚市が公開している資料をもとに、プログラムとAIが自動で作っています。大事な判断の前には、各ページの「元の資料」で必ず確かめてください。</p></footer>
 </main>
 <nav class="bn"><a href="{root}index.html">ホーム</a><a href="{root}index.html#find">探す</a><a href="{root}index.html#sessions">定例会</a><a href="{root}yogo.html">用語</a></nav><script>var KIDNOTE={json.dumps(furigana.add(KIDNOTE), ensure_ascii=False).replace('</', '<\\/')};</script>{TOGGLE_JS}</body></html>
-"""
+""")
 
 
 def h2(ja: str, en: str) -> str:
